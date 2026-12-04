@@ -1,25 +1,55 @@
 {
   "expo": {
-    "name": "roadlynk-mobile-driver",
+    "name": "RoadLynk Driver",
     "slug": "roadlynk-mobile-driver",
+    "scheme": "roadlynkdriver",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
-    },
     "android": {
+      "package": "com.roadlynk.andorid",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/android-icon-foreground.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.USE_FULL_SCREEN_INTENT"
+      ]
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "plugins": [
+      "./plugins/withFirebaseNotificationColor",
+      "@react-native-firebase/app",
+      "@react-native-firebase/messaging",
+      "expo-dev-client",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFFFFF",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-audio",
+      [
+        "expo-notifications",
+        {
+          "color": "#E30215",
+          "sounds": [
+            "./assets/sounds/alarm.wav"
+          ]
+        }
+      ]
+    ],
+    "backgroundColor": "#FFFFFF",
+    "platforms": [
+      "android"
+    ]
   }
 }

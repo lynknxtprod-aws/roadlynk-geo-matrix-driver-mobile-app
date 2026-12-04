@@ -36,6 +36,12 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# generated native folders
+# generated native folders (rebuilt by `npx expo prebuild`; build output is ~1 GB)
 /ios
 /android
+
+# Gradle / native build output of local modules (modules/*/android)
+**/android/build/
+**/android/.gradle/
+**/android/.cxx/
+**/.gradle/

@@ -1,0 +1,57 @@
+import { StyleSheet } from 'react-native';
+
+import { BORDER_RADIUS, COLORS, FONTS, FONT_SIZE, SPACING } from '../../constants/theme';
+
+export const styles = StyleSheet.create({
+  container: {
+    gap: SPACING.sm,
+  },
+  label: {
+    fontSize: FONT_SIZE.sm,
+    fontFamily: FONTS.medium,
+    color: COLORS.text,
+  },
+  // Outer wrapper draws the accent/20 focus ring, like the web `focus:ring-2`.
+  ring: {
+    borderRadius: BORDER_RADIUS.md + 3,
+    borderWidth: 3,
+    borderColor: 'transparent',
+    margin: -3,
+  },
+  ringFocused: {
+    borderColor: COLORS.accentRing,
+  },
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 50,
+    borderWidth: 1,
+    borderColor: COLORS.input,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.card,
+    paddingHorizontal: SPACING.lg,
+    gap: SPACING.sm,
+  },
+  inputRowFocused: {
+    borderColor: COLORS.accent,
+  },
+  inputRowError: {
+    borderColor: COLORS.destructive,
+  },
+  input: {
+    flex: 1,
+    height: '100%',
+    fontSize: FONT_SIZE.md,
+    fontFamily: FONTS.regular,
+    color: COLORS.text,
+  },
+  toggle: {
+    fontSize: FONT_SIZE.sm,
+    fontFamily: FONTS.semiBold,
+    color: COLORS.accent,
+  },
+  error: {
+    fontSize: FONT_SIZE.xs,
+    color: COLORS.destructive,
+  },
+});

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "672250960811",
+    "project_id": "roadlynk-7ae65",
+    "storage_bucket": "roadlynk-7ae65.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:672250960811:android:d07b2835e5806f043150ee",
+        "android_client_info": {
+          "package_name": "com.roadlynk.andorid"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAbEH-AUXGB7mUrPV8tYFW6nMyNR4rVhmc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

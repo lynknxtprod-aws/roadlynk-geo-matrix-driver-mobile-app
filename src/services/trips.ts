@@ -1,0 +1,143 @@
+import api, { getErrorStatus } from './api';
+
+export type LatLng = { lat: number; lng: number };
+
+/** A named stop on the trip (start = factory, end = dealer). */
+export type TripStop = {
+  name: string | null;
+  location: LatLng | null;
+};
+
+type GeoPoint = { type: 'Point'; coordinates: [number, number] }; // [lng, lat]
+
+/** GET /api/driver-trip/active → `trip` (the server's trip document, trimmed to what the app uses). */
+export type ActiveTrip = {
+  _id: string;
+  truck: { truckId: string; truckNumber: string };
+  factory: { factoryName: string; location?: GeoPoint };
+  dcId?: string | null;
+  dcNumber?: string | null;
+  startedAt: string;
+  sapKm?: number | null;
+  permittedKm?: number | null;
+  distanceTravelledMeters: number;
+  routeStatus: 'on_route' | 'deviated';
+  enteredDealerLocation: boolean;
+  /** The distance alert (bag-count push) was sent. */
+  thresholdAlertSent: boolean;
+  bagCountSubmittedAt?: string | null;
+};
+
+/** GET /api/driver-trip/:tripId/details (fields the app uses). */
+type TripDetailsResponse = {
+  trip: { dealer: { dealerName: string } | null };
+  truckLocation: {
+    location: { lat: number; lng: number; heading: number; recordedAt: string } | null;
+  } | null;
+};
+
+/** GET /api/driver-trip/:tripId/route. */
+type TripRouteResponse = {
+  tripId: string;
+  approvedRoute: {
+    from: { name: string; location: GeoPoint };
+    to: { name: string; location: GeoPoint };
+    sapKm: number;
+    route: { distanceMeters: number; durationSeconds: number; geometry: { coordinates: [number, number][] } };
+  };
+};
+
+/** The trip as the screens show it. */
+export type DriverTrip = {
+  trip: {
+    id: string;
+    truckNumber: string;
+    dcNumber?: string | null;
+    startedAt: string;
+    routeStatus: string;
+    enteredDealerLocation: boolean;
+    bagCountPending: boolean;
+    distanceTravelledKm: number;
+  };
+  factory: TripStop;
+  dealer: TripStop | null;
+  /** Approved route as GeoJSON coordinates: [lng, lat]. */
+  route: [number, number][];
+  routeKm: number | null;
+  /** Truck's last reported location. */
+  position: (LatLng & { at?: string; heading?: number }) | null;
+};
+
+export type BagCountAnswer = { answer: 'yes'; bagCount: number } | { answer: 'no' };
+
+const toLatLng = (p?: GeoPoint | null): LatLng | null =>
+  p?.coordinates ? { lat: p.coordinates[1], lng: p.coordinates[0] } : null;
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** The distance alert fired and no bag count has been submitted yet: show the form. */
+export const isBagCountPending = (trip: ActiveTrip) =>
+  !!trip.dcId && trip.thresholdAlertSent && !trip.bagCountSubmittedAt;
+
+/** The driver's active trip, or null when there is none (404 RDL50001). */
+export async function getActiveTrip(): Promise<ActiveTrip | null> {
+  try {
+    const { data } = await api.get<{ trip: ActiveTrip }>('/api/driver-trip/active');
+    return data?.trip ?? null;
+  } catch (error) {
+    if (getErrorStatus(error) === 404) return null;
+    throw error;
+  }
+}
+
+/** Details and route are optional extras: a missing route (404 RDL50004) or DC must not hide the trip. */
+const optional = <T>(promise: Promise<{ data: T }>) =>
+  promise.then((r) => r.data).catch((error: unknown) => {
+    if (getErrorStatus(error) === 404) return null;
+    throw error;
+  });
+
+/** Active trip + dealer + truck location + approved route, or null when there's no trip. */
+export async function getCurrentTrip(): Promise<DriverTrip | null> {
+  const trip = await getActiveTrip();
+  if (!trip) return null;
+
+  const [details, route] = await Promise.all([
+    optional(api.get<TripDetailsResponse>(`/api/driver-trip/${trip._id}/details`)),
+    optional(api.get<TripRouteResponse>(`/api/driver-trip/${trip._id}/route`)),
+  ]);
+  const approved = route?.approvedRoute;
+  const truckAt = details?.truckLocation?.location;
+
+  return {
+    trip: {
+      id: trip._id,
+      truckNumber: trip.truck.truckNumber,
+      dcNumber: trip.dcNumber,
+      startedAt: trip.startedAt,
+      routeStatus: trip.routeStatus,
+      enteredDealerLocation: trip.enteredDealerLocation,
+      bagCountPending: isBagCountPending(trip),
+      distanceTravelledKm: round1(trip.distanceTravelledMeters / 1000),
+    },
+    factory: {
+      name: trip.factory.factoryName,
+      location: toLatLng(trip.factory.location) ?? toLatLng(approved?.from.location),
+    },
+    dealer:
+      details?.trip.dealer || approved
+        ? { name: details?.trip.dealer?.dealerName ?? approved?.to.name ?? null, location: toLatLng(approved?.to.location) }
+        : null,
+    route: approved?.route.geometry.coordinates ?? [],
+    routeKm: approved ? round1(approved.route.distanceMeters / 1000) : (trip.sapKm ?? null),
+    position: truckAt ? { lat: truckAt.lat, lng: truckAt.lng, heading: truckAt.heading, at: truckAt.recordedAt } : null,
+  };
+}
+
+/**
+ * POST /api/driver-trip/:tripId/bag-count → 202.
+ * Errors: 409 RDL50002 (not open yet), 409 RDL50003 (already submitted), 404 RDL50001 (no active trip).
+ */
+export async function submitBagCount(tripId: string, body: BagCountAnswer): Promise<void> {
+  await api.post(`/api/driver-trip/${tripId}/bag-count`, body);
+}

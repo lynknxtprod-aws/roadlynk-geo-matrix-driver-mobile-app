@@ -23,11 +23,51 @@ npx expo install --fix      # fix incompatible package versions
 
 Run lint and typecheck before declaring any task done.
 
-## Navigation & Routing
+## Navigation
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- Use **React Navigation** (native-stack + bottom-tabs), not Expo Router. All navigators and their param-list types live in `src/navigation/MainNavigator.tsx`.
+- The root stack shows `Auth` (logged out) or `Main` (bottom tabs) based on `useAuth().session`. Never navigate between them manually; log in/out and the navigator switches.
+- To add a screen: create it in `src/components/screens/<group>/`, add its params to the matching `*ParamList`, then add a `<Screen>` to that navigator.
+
+## Project Structure
+
+Mirrors the Doclynk mobile app (`../doclynk/Doclynk_mobile`). Keep this layout and use relative imports.
+
+```
+index.ts                    # registerRootComponent(App)
+App.tsx                     # Providers: ErrorBoundary > GestureHandler > Keyboard > SafeArea > Toast > Auth > AppNavigator
+src/
+  navigation/MainNavigator.tsx
+  components/
+    GlobalText.tsx          # Use instead of <Text> (applies IBM Plex Sans)
+    ErrorBoundary.tsx
+    primitives/             # Generic building blocks (Button, TextField)
+    modules/                # Composite pieces: modals, sheets, cards (ConfirmationModal)
+    screens/auth/           # Splash, Login
+    screens/main/           # Tab screens (Home, Profile)
+  styles/                   # One file per component, same path as components/ (styles/auth/LoginScreen.ts)
+  context/                  # AuthContext, ToastContext (provider + useX hook)
+  services/                 # api.ts (axios client, token + refresh interceptors), auth.ts, trips.ts, push.ts, alarm.ts
+  constants/                # theme.ts (COLORS, SPACING, FONTS…), responsive.ts (rf/rw/rh), images.ts
+  hooks/                    # useCurrentTrip (polls the trip every 30 s), usePushNotifications (push + bag-count prompt)
+  utils/                    # Helpers (secureStorage.ts)
+modules/trip-alarm/         # Local native Android module: alarm volume, alarm notification, lock screen
+plugins/                    # Local config plugins (Firebase notification-color manifest fix)
+```
+
+Conventions:
+- Components are PascalCase files with named exports (`export const HomeScreen`). Navigators/App use `export default`.
+- Branding matches the RoadLynk web apps (`../Road-Lynk/roadlynk-geo-matrix-client-pwa`): tokens in `constants/theme.ts` are its `globals.css` values; primary buttons use `ACCENT_GRADIENT`; screens use `ScreenHeader` (red eyebrow + title) over the `COLORS.bg` backdrop with white `Card`s.
+- Styles go in `src/styles/...` as `export const styles = StyleSheet.create(...)`; use tokens from `constants/theme.ts`, and `rf/rw/rh` for sizes that should scale.
+- Tokens/secrets only via `utils/secureStorage.ts` (expo-secure-store); AsyncStorage is for non-sensitive data only.
+- Use `SafeAreaView` from `react-native-safe-area-context`, not from `react-native`.
+- API base URL comes from `EXPO_PUBLIC_API_URL` (`.env.local`), falling back to the local tracking backend on port 3000.
+- Android only for now (`app.json` has no iOS config). Backend: the geo-matrix server (`../Roadlynl-Geo-Matrix/roadlynk-geo-matrix-server`), local on port 3000.
+- Auth: `POST /api/auth/login` (`role: "DRIVER"`) returns a 2-hour access token + a refresh token. `api.ts` refreshes on 401 via `POST /api/auth/refresh-token` and retries; if that fails the driver is logged out. `POST /api/auth/logout` ends the session and deletes the push device. One session per driver: logging in on another phone ends this one. Errors are `{ error: { code, message } }`; use `getErrorCode` / `getErrorMessage` from `services/api.ts`.
+- Trip: `GET /api/driver-trip/active`, then `/:tripId/details` (dealer, truck location) and `/:tripId/route` (approved route), all with the driver's token (`services/trips.ts`).
+- Push: FCM via `@react-native-firebase/messaging` (`services/push.ts`, `hooks/usePushNotifications.ts`, background handler in `index.ts`). Token → `POST /api/driver-notifications/register`. Needs a development build and `google-services.json`; it is a no-op in Expo Go. Android channel `alerts` must match the server's `FCM_ANDROID_CHANNEL_ID`.
+- Bag count: a `bag_count_required` push, or an active trip with `thresholdAlertSent` and no `bagCountSubmittedAt`, opens `BagCount` (`screens/trip/`) → `POST /api/driver-trip/:tripId/bag-count`. The form is mandatory and the alarm rings until it's submitted.
+- Alarm: `services/alarm.ts` + `context/AlarmContext.tsx`; native side in `modules/trip-alarm` (max volume, looping alarm notification, show over the lock screen).
 
 ## Building with EAS
 
