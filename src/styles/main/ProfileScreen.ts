@@ -11,36 +11,76 @@ export const styles = StyleSheet.create({
     padding: SPACING.xl,
     gap: SPACING.xl,
   },
-  userCard: {
+  identity: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.lg,
+    justifyContent: 'space-between',
+    gap: SPACING.md,
+    paddingVertical: SPACING.md,
   },
-  // Same chip as the web sidebar's company initials: accent/10 square with red text.
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: BORDER_RADIUS.lg,
-    backgroundColor: COLORS.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    fontFamily: FONTS.semiBold,
-    fontSize: FONT_SIZE.lg,
-    color: COLORS.accent,
-  },
-  userText: {
+  identityDetails: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: SPACING.sm,
   },
   name: {
     fontSize: FONT_SIZE.lg,
     fontFamily: FONTS.semiBold,
+    lineHeight: 26,
   },
-  role: {
+  phoneRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  phoneNumber: {
     fontSize: FONT_SIZE.sm,
     color: COLORS.textMuted,
+  },
+  signOutAction: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 52,
+    paddingVertical: SPACING.xs,
+  },
+  signOutIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.accent,
+  },
+  languageRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.sm,
+    paddingVertical: SPACING.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: COLORS.border,
+  },
+  languageLabel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+  },
+  languageTitle: {
+    fontSize: FONT_SIZE.md,
+    fontFamily: FONTS.medium,
+  },
+  tripError: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    padding: SPACING.md,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.destructiveSoft,
+  },
+  tripErrorText: {
+    flex: 1,
+    fontSize: FONT_SIZE.sm,
+    color: COLORS.destructive,
   },
 });

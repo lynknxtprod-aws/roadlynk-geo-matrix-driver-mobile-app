@@ -19,7 +19,6 @@ export const styles = StyleSheet.create({
   title: {
     fontSize: FONT_SIZE.lg,
     fontFamily: FONTS.semiBold,
-    letterSpacing: -0.4,
   },
   message: {
     fontSize: FONT_SIZE.sm,

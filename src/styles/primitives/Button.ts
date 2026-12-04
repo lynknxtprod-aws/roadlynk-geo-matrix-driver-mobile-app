@@ -48,6 +48,9 @@ export const styles = StyleSheet.create({
     fontSize: FONT_SIZE.md,
     fontFamily: FONTS.semiBold,
   },
+  titleTamil: {
+    fontSize: 14,
+  },
   titleDark: {
     color: COLORS.text,
   },

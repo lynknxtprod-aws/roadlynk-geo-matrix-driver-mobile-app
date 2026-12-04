@@ -1,6 +1,7 @@
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { AlarmModal } from '../components/modules/AlarmModal';
+import { useLanguage } from './LanguageContext';
 import { prepareAlarm, startAlarm, stopAlarm } from '../services/alarm';
 
 type AlarmInfo = {
@@ -22,18 +23,17 @@ interface AlarmContextType {
   stop: () => Promise<void>;
 }
 
-const DEFAULT_ALARM: AlarmInfo = { title: 'Alarm', message: 'Please check your trip.' };
-
 const AlarmContext = createContext<AlarmContextType | undefined>(undefined);
 
 export const AlarmProvider = ({ children }: { children: ReactNode }) => {
+  const { t } = useLanguage();
   // What the full-screen popup shows; null when it's hidden.
   const [alarm, setAlarm] = useState<AlarmInfo | null>(null);
   const [isRinging, setIsRinging] = useState(false);
   const ringingRef = useRef(false);
 
   const triggerAlarm = useCallback(async (info?: Partial<AlarmInfo>) => {
-    const next = { ...DEFAULT_ALARM, ...info };
+    const next = { title: t('alarm.title'), message: t('alarm.defaultMessage'), ...info };
     // A keepRinging alarm that's already going (popup hidden while the driver fills the
     // form) isn't popped up again; startAlarm just makes sure the sound is on.
     if (!(ringingRef.current && next.keepRinging)) setAlarm(next);
@@ -44,7 +44,7 @@ export const AlarmProvider = ({ children }: { children: ReactNode }) => {
     } catch (e) {
       console.warn('[alarm] could not start', e);
     }
-  }, []);
+  }, [t]);
 
   const stop = useCallback(async () => {
     setAlarm(null);

@@ -5,12 +5,17 @@ import { rh } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
   container: {
+    overflow: 'hidden',
+    backgroundColor: COLORS.muted,
+  },
+  card: {
     height: rh(340),
     borderRadius: BORDER_RADIUS.xl,
-    overflow: 'hidden',
     borderWidth: 1,
     borderColor: COLORS.border,
-    backgroundColor: COLORS.muted,
+  },
+  fullPage: {
+    flex: 1,
   },
   webview: {
     flex: 1,
@@ -40,5 +45,15 @@ export const styles = StyleSheet.create({
     fontSize: FONT_SIZE.xs,
     color: COLORS.white,
     textAlign: 'center',
+  },
+  fullPageBanner: {
+    position: 'absolute',
+    bottom: SPACING.md,
+    left: SPACING.sm,
+    right: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    paddingHorizontal: SPACING.md,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: 'rgba(17, 19, 22, 0.75)',
   },
 });

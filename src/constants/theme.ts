@@ -78,14 +78,13 @@ export const FONT_SIZE = {
   '2xl': 30,
 } as const;
 
-/** IBM Plex Sans for UI text, Poppins for the logo wordmark (same as the web apps). */
+/** Android's native sans-serif keeps UI text familiar and uses system Tamil glyph fallback. */
 export const FONTS = {
-  regular: 'IBMPlexSans_400Regular',
-  medium: 'IBMPlexSans_500Medium',
-  semiBold: 'IBMPlexSans_600SemiBold',
-  bold: 'IBMPlexSans_700Bold',
-  logo: 'Poppins_700Bold',
-  logoSemiBold: 'Poppins_600SemiBold',
+  regular: 'sans-serif',
+  medium: 'sans-serif-medium',
+  semiBold: 'sans-serif-medium',
+  bold: 'sans-serif-black',
+  tamil: 'Noto Sans Tamil',
 } as const;
 
 // Shadow colour is the web's oklch(0.2 0.02 260).
@@ -122,7 +121,7 @@ export const shadowAccent = {
 export const EYEBROW = {
   fontFamily: FONTS.semiBold,
   fontSize: FONT_SIZE.eyebrow,
-  letterSpacing: 2,
+  letterSpacing: 0.5,
   textTransform: 'uppercase' as const,
   color: COLORS.accent,
 };

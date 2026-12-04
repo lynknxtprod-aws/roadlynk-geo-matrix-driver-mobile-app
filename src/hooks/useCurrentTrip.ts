@@ -1,8 +1,10 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import type { Socket } from "socket.io-client";
 
 import { getErrorMessage, readSession, refreshSessionForSocket } from "../services/api";
+import { useLanguage } from "../context/LanguageContext";
+import { localizedErrorMessage } from "../utils/localizedErrorMessage";
 import { getCurrentTrip } from "../services/trips";
 import { subscribeTruckWhenReady } from "../services/warRoomSubscription";
 import { createWarRoomSocket } from "../services/warRoomSocket";
@@ -24,7 +26,8 @@ type ConnectionStatus =
 
 const SNAPSHOT_TIMEOUT_MS = 15_000;
 
-const socketErrorMessage = (value: unknown, fallback: string) => {
+const socketErrorMessage = (value: unknown, fallback: string, language: "ta" | "en") => {
+  if (language === "ta") return fallback;
   if (value !== null && typeof value === "object" && "message" in value) {
     const message = (value as { message: unknown }).message;
     if (typeof message === "string" && message) return message;
@@ -36,6 +39,13 @@ const socketErrorMessage = (value: unknown, fallback: string) => {
 
 /** Loads the current trip once per screen focus, then keeps it live via War Room events. */
 export const useCurrentTrip = (companyId?: string) => {
+  const { language, t } = useLanguage();
+  const languageRef = useRef(language);
+  const translateRef = useRef(t);
+  useEffect(() => {
+    languageRef.current = language;
+    translateRef.current = t;
+  }, [language, t]);
   const [trip, setTrip] = useState<DriverTrip | null>(null);
   const [location, setLocation] = useState<DriverTrip["position"]>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -106,12 +116,12 @@ export const useCurrentTrip = (companyId?: string) => {
         if (!active || requestId !== loadRequest) return;
         if (!session?.accessToken) {
           setConnectionStatus("error");
-          setError("Your driver session is unavailable. Please sign in again.");
+          setError(translateRef.current("error.sessionUnavailable"));
           return;
         }
         if (!companyId) {
           setConnectionStatus("error");
-          setError("Your company information is unavailable; live tracking cannot connect.");
+          setError(translateRef.current("error.companyUnavailable"));
           return;
         }
 
@@ -135,7 +145,7 @@ export const useCurrentTrip = (companyId?: string) => {
           snapshotTimeout = setTimeout(() => {
             if (active && !snapshotReceived) {
               setConnectionStatus("error");
-              setError("The live trip snapshot was not received. Check your connection.");
+              setError(translateRef.current("error.snapshotTimeout"));
             }
           }, SNAPSHOT_TIMEOUT_MS);
         };
@@ -161,7 +171,7 @@ export const useCurrentTrip = (companyId?: string) => {
           if (!active || requestId !== loadRequest) return;
           clearSnapshotTimeout();
           setConnectionStatus("reconnecting");
-          setError("Live connection lost. Reconnecting…");
+          setError(translateRef.current("error.liveDisconnected"));
 
           if (reason === "io server disconnect") {
             void refreshSessionForSocket().then((token) => {
@@ -169,7 +179,7 @@ export const useCurrentTrip = (companyId?: string) => {
               if (token) socket?.connect();
               else {
                 setConnectionStatus("error");
-                setError("Your session expired. Please sign in again.");
+                setError(translateRef.current("error.sessionExpired"));
               }
             });
           }
@@ -178,13 +188,25 @@ export const useCurrentTrip = (companyId?: string) => {
         const onConnectError = (connectError: unknown) => {
           if (!active || requestId !== loadRequest) return;
           setConnectionStatus("reconnecting");
-          setError(socketErrorMessage(connectError, "Could not connect to live trip updates."));
+          setError(
+            socketErrorMessage(
+              connectError,
+              translateRef.current("error.liveConnect"),
+              languageRef.current,
+            ),
+          );
         };
 
         const onException = (message: unknown) => {
           if (!active || requestId !== loadRequest) return;
           setConnectionStatus("error");
-          setError(socketErrorMessage(message, "The live trip subscription failed."));
+          setError(
+            socketErrorMessage(
+              message,
+              translateRef.current("error.liveSubscription"),
+              languageRef.current,
+            ),
+          );
         };
 
         socket.on("connect", onConnect);
@@ -227,12 +249,12 @@ export const useCurrentTrip = (companyId?: string) => {
           void startSocket(initialTrip, requestId).catch((startError: unknown) => {
             if (!active || requestId !== loadRequest) return;
             setConnectionStatus("error");
-            setError(getErrorMessage(startError, "Could not start live trip updates."));
+            setError(localizedErrorMessage(startError, languageRef.current, "error.liveStart"));
           });
         } catch (loadError: unknown) {
           if (!active || requestId !== loadRequest) return;
           setConnectionStatus("error");
-          setError(getErrorMessage(loadError, "Could not load your trip."));
+          setError(localizedErrorMessage(loadError, languageRef.current, "error.tripLoad"));
         } finally {
           if (active && requestId === loadRequest) {
             setIsLoading(false);

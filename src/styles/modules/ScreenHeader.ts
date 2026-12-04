@@ -1,37 +1,55 @@
 import { StyleSheet } from 'react-native';
 
-import { COLORS, EYEBROW, FONTS, FONT_SIZE, SPACING } from '../../constants/theme';
+import { COLORS, FONTS, FONT_SIZE, SPACING } from '../../constants/theme';
 
 export const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.card,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: COLORS.border,
-    shadowColor: '#11161F',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+    backgroundColor: COLORS.bg,
   },
   row: {
-    minHeight: 72,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.lg,
+    gap: SPACING.md,
     paddingHorizontal: SPACING.xl,
+  },
+  brand: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  logo: {
+    width: 44,
+    height: 38,
+  },
+  logoButton: {
+    width: 44,
+    height: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   titles: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: 1,
   },
-  eyebrow: {
-    ...EYEBROW,
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  brandName: {
+    fontFamily: FONTS.semiBold,
+    fontSize: FONT_SIZE.md,
+    color: COLORS.text,
+    lineHeight: 20,
   },
   title: {
-    fontFamily: FONTS.semiBold,
-    fontSize: FONT_SIZE.lg,
-    letterSpacing: -0.4,
-    color: COLORS.text,
+    fontFamily: FONTS.regular,
+    fontSize: FONT_SIZE.xs,
+    color: COLORS.textMuted,
+    lineHeight: 16,
   },
 });

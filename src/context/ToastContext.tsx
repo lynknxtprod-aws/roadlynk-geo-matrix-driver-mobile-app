@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlobalText } from '../components/GlobalText';
 import { COLORS } from '../constants/theme';
+import { localizeKnownText } from '../i18n/translations';
+import { useLanguage } from './LanguageContext';
 import { styles } from '../styles/modules/Toast';
 
 type ToastType = 'success' | 'error' | 'info' | 'warning';
@@ -40,6 +42,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
   const [translateY] = useState(() => new Animated.Value(-100));
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const insets = useSafeAreaInsets();
+  const { language, t } = useLanguage();
 
   const hideToast = useCallback(() => {
     if (timeoutRef.current) {
@@ -76,6 +79,8 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
 
   const value = useMemo(() => ({ showToast, hideToast }), [showToast, hideToast]);
   const { color, icon } = TOAST_STYLE[toast.type];
+  const title = toast.title ? localizeKnownText(toast.title, language) : undefined;
+  const message = localizeKnownText(toast.message, language);
 
   return (
     <ToastContext.Provider value={value}>
@@ -86,10 +91,10 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
           style={[styles.container, { borderLeftColor: color, opacity, transform: [{ translateY }] }]}>
           <Ionicons name={icon} size={22} color={color} />
           <View style={styles.textWrap}>
-            {!!toast.title && <GlobalText style={styles.title}>{toast.title}</GlobalText>}
-            <GlobalText style={styles.message}>{toast.message}</GlobalText>
+            {!!title && <GlobalText style={styles.title}>{title}</GlobalText>}
+            <GlobalText style={styles.message}>{message}</GlobalText>
           </View>
-          <TouchableOpacity accessibilityLabel="Dismiss" hitSlop={8} onPress={hideToast}>
+          <TouchableOpacity accessibilityLabel={t('common.dismiss')} hitSlop={8} onPress={hideToast}>
             <Ionicons name="close" size={18} color={COLORS.textMuted} />
           </TouchableOpacity>
         </Animated.View>

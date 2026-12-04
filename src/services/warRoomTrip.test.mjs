@@ -22,7 +22,11 @@ const initialTrip = {
     distanceTravelledKm: 1,
   },
   factory: { name: "Factory", location: null },
-  dealer: null,
+  dealer: {
+    name: "Dealer",
+    location: { lat: 14, lng: 81 },
+    zoneRadiusMeters: 5000,
+  },
   route: [],
   routeKm: 10,
   position: {
@@ -177,6 +181,7 @@ test("applies newer location and active-trip fields", () => {
   assert.equal(next.trip?.trip.enteredDealerLocation, true);
   assert.equal(next.trip?.trip.unloadingCompleted, true);
   assert.equal(next.trip?.trip.distanceTravelledKm, 2.5);
+  assert.equal(next.trip?.dealer?.zoneRadiusMeters, 5000);
   assert.equal(next.location?.lat, 14);
   assert.equal(next.location?.lng, 81);
   assert.equal(next.location?.at, "2025-01-01T10:02:00.000Z");

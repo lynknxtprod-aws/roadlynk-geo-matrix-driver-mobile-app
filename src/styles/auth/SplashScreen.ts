@@ -22,7 +22,6 @@ export const styles = StyleSheet.create({
   tagline: {
     ...EYEBROW,
     fontSize: 13,
-    letterSpacing: 4,
     marginTop: rh(14),
   },
   loader: {

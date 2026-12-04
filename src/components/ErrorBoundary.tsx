@@ -2,9 +2,12 @@ import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { styles } from '../styles/ErrorBoundary';
+import { useLanguage } from '../context/LanguageContext';
+import type { TranslationKey } from '../i18n/translations';
 
 interface Props {
   children: ReactNode;
+  t: (key: TranslationKey) => string;
 }
 
 interface State {
@@ -16,7 +19,7 @@ interface State {
  * Catches render errors anywhere below it and shows a recovery screen
  * instead of a blank app. Uses plain <Text> so it still works if fonts failed.
  */
-export class ErrorBoundary extends Component<Props, State> {
+class ErrorBoundaryImpl extends Component<Props, State> {
   state: State = { error: null, errorInfo: null };
 
   static getDerivedStateFromError(error: Error): Partial<State> {
@@ -38,10 +41,10 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <View style={styles.container}>
-        <Text style={styles.title}>Something went wrong</Text>
-        <Text style={styles.subtitle}>We hit an unexpected error. Please try again.</Text>
+        <Text style={styles.title}>{this.props.t('errorBoundary.title')}</Text>
+        <Text style={styles.subtitle}>{this.props.t('errorBoundary.message')}</Text>
         <TouchableOpacity style={styles.button} onPress={this.handleRestart}>
-          <Text style={styles.buttonText}>Try Again</Text>
+          <Text style={styles.buttonText}>{this.props.t('errorBoundary.retry')}</Text>
         </TouchableOpacity>
         {__DEV__ && (
           <ScrollView style={styles.errorBox}>
@@ -57,3 +60,8 @@ export class ErrorBoundary extends Component<Props, State> {
     );
   }
 }
+
+export const ErrorBoundary = ({ children }: { children: ReactNode }) => {
+  const { t } = useLanguage();
+  return <ErrorBoundaryImpl t={t}>{children}</ErrorBoundaryImpl>;
+};

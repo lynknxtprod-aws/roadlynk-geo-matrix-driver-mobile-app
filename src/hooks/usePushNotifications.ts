@@ -3,7 +3,9 @@ import { AppState } from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 
 import { useAlarm } from '../context/AlarmContext';
+import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
+import { localizedErrorMessage } from '../utils/localizedErrorMessage';
 import type { RootStackParamList } from '../navigation/MainNavigator';
 import { dismissBackgroundAlarm } from '../services/alarm';
 import { getErrorMessage } from '../services/api';
@@ -31,6 +33,7 @@ import { ActiveTrip, getActiveTrip, isBagCountPending } from '../services/trips'
 export const usePushNotifications = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { triggerAlarm } = useAlarm();
+  const { language, t } = useLanguage();
   const { showToast } = useToast();
   const initialHandled = useRef(false);
   // The active-trip request in flight, shared by every caller that asks meanwhile.
@@ -62,19 +65,25 @@ export const usePushNotifications = () => {
         }
 
         triggerAlarm({
-          title: msg?.notification?.title ?? 'Bag count required',
+          title: language === 'ta' ? t('push.bagRequired') : msg?.notification?.title ?? t('push.bagRequired'),
           message:
-            msg?.notification?.body ??
-            `${trip.truck.truckNumber} is close to its permitted distance. Please enter the bag count.`,
-          stopLabel: 'Enter bag count',
+            language === 'ta'
+              ? t('push.bagMessage', { truck: trip.truck.truckNumber })
+              : msg?.notification?.body ?? t('push.bagMessage', { truck: trip.truck.truckNumber }),
+          stopLabel: t('home.enterBagCount'),
           keepRinging: true,
         });
       } catch (e) {
         // App-side checks stay quiet; only a push deserves an error message.
-        if (source === 'push') showToast({ type: 'error', message: getErrorMessage(e, 'Could not open the bag count.') });
+        if (source === 'push') {
+          showToast({
+            type: 'error',
+            message: localizedErrorMessage(e, language, 'push.openBagError'),
+          });
+        }
       }
     },
-    [fetchPendingTrip, navigation, showToast, triggerAlarm],
+    [fetchPendingTrip, language, navigation, showToast, t, triggerAlarm],
   );
 
   const handlePush = useCallback(

@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../constants/theme';
 import { styles } from '../styles/navigation';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { usePushNotifications } from '../hooks/usePushNotifications';
 import { LoginScreen } from '../components/screens/auth/LoginScreen';
 import { SplashScreen } from '../components/screens/auth/SplashScreen';
@@ -55,6 +56,7 @@ const AuthNavigator = () => (
 );
 
 const MainTabNavigator = () => {
+  const { t } = useLanguage();
   // Push registration and bag-count prompts run only while a driver is logged in.
   usePushNotifications();
 
@@ -62,9 +64,10 @@ const MainTabNavigator = () => {
     <MainTab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
+        tabBarShowLabel: false,
+        tabBarAccessibilityLabel: t(route.name === 'Home' ? 'tabs.home' : 'tabs.profile'),
         tabBarActiveTintColor: COLORS.accent,
         tabBarInactiveTintColor: COLORS.textMuted,
-        tabBarLabelStyle: styles.tabLabel,
         tabBarStyle: styles.tabBar,
         tabBarIcon: ({ focused, color, size }) => {
           const icons = TAB_ICONS[route.name];
@@ -80,8 +83,9 @@ const MainTabNavigator = () => {
 
 const AppNavigator = () => {
   const { session, isLoading } = useAuth();
+  const { isReady: languageReady } = useLanguage();
 
-  if (isLoading) return <SplashScreen />;
+  if (isLoading || !languageReady) return <SplashScreen />;
 
   return (
     <NavigationContainer theme={NAV_THEME}>

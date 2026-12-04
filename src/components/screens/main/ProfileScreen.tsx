@@ -1,29 +1,37 @@
 import React, { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
+import { COLORS } from '../../../constants/theme';
 import { useAuth } from '../../../context/AuthContext';
+import { useLanguage } from '../../../context/LanguageContext';
+import { useToast } from '../../../context/ToastContext';
+import { useCurrentTrip } from '../../../hooks/useCurrentTrip';
+import { localizeKnownText } from '../../../i18n/translations';
+import { submitUnloadingCompleted } from '../../../services/trips';
 import { styles } from '../../../styles/main/ProfileScreen';
+import { localizedErrorMessage } from '../../../utils/localizedErrorMessage';
 import { GlobalText } from '../../GlobalText';
 import { ConfirmationModal } from '../../modules/ConfirmationModal';
 import { ScreenHeader } from '../../modules/ScreenHeader';
 import { Button } from '../../primitives/Button';
-import { Card } from '../../primitives/Card';
-
-const initials = (name = '') =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase();
+import { LanguageToggle } from '../../primitives/LanguageToggle';
 
 export const ProfileScreen = () => {
   const { session, logout } = useAuth();
-  const [confirmVisible, setConfirmVisible] = useState(false);
+  const { language, t } = useLanguage();
+  const { showToast } = useToast();
+  const { trip, error } = useCurrentTrip(session?.driver.companyId);
+  const [confirmLogoutVisible, setConfirmLogoutVisible] = useState(false);
+  const [confirmUnloadingVisible, setConfirmUnloadingVisible] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isSubmittingUnloading, setIsSubmittingUnloading] = useState(false);
+  const [unloadingCompletedTripId, setUnloadingCompletedTripId] = useState<
+    string | null
+  >(null);
   const driverName = session?.driver.driverName ?? '';
   const mobileNumber = session?.driver.mobileNumber ?? '';
+  const displayedTripError = error ? localizeKnownText(error, language) : null;
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
@@ -31,34 +39,110 @@ export const ProfileScreen = () => {
     // MainNavigator switches back to the Auth stack; this screen unmounts.
   };
 
+  const completeUnloading = async () => {
+    if (!trip || isSubmittingUnloading) return;
+
+    setIsSubmittingUnloading(true);
+    try {
+      await submitUnloadingCompleted(trip.trip.id);
+      setUnloadingCompletedTripId(trip.trip.id);
+      setConfirmUnloadingVisible(false);
+      showToast({
+        type: 'success',
+        title: t('profile.unloadingSuccessTitle'),
+        message: t('profile.unloadingSuccessMessage'),
+      });
+    } catch (e) {
+      showToast({
+        type: 'error',
+        message: localizedErrorMessage(e, language, 'profile.unloadingError'),
+      });
+    } finally {
+      setIsSubmittingUnloading(false);
+    }
+  };
+
   return (
     <View style={styles.root}>
-      <ScreenHeader eyebrow="Account" title="Profile" />
+      <ScreenHeader title={t('profile.title')} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Card style={styles.userCard}>
-          <View style={styles.avatar}>
-            <GlobalText style={styles.avatarText}>{initials(driverName)}</GlobalText>
-          </View>
-          <View style={styles.userText}>
-            <GlobalText style={styles.name} numberOfLines={1}>
-              {driverName}
+        <View style={styles.identity}>
+          <View style={styles.identityDetails}>
+            <GlobalText style={styles.name} numberOfLines={2}>
+              {driverName || t('common.driver')}
             </GlobalText>
-            <GlobalText style={styles.role}>{mobileNumber ? `Driver · ${mobileNumber}` : 'Driver'}</GlobalText>
+            {!!mobileNumber && (
+              <View style={styles.phoneRow}>
+                <Ionicons name="call-outline" size={16} color={COLORS.textMuted} />
+                <GlobalText style={styles.phoneNumber}>{mobileNumber}</GlobalText>
+              </View>
+            )}
           </View>
-        </Card>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('profile.signOut')}
+            accessibilityState={{ disabled: isLoggingOut, busy: isLoggingOut }}
+            disabled={isLoggingOut}
+            onPress={() => setConfirmLogoutVisible(true)}
+            style={styles.signOutAction}>
+            <View style={styles.signOutIcon}>
+              <Ionicons name="log-out-outline" size={20} color={COLORS.white} />
+            </View>
+          </Pressable>
+        </View>
 
-        <Button title="Sign out" variant="secondary" onPress={() => setConfirmVisible(true)} />
+        {displayedTripError && (
+          <View style={styles.tripError}>
+            <Ionicons
+              name="cloud-offline-outline"
+              size={16}
+              color={COLORS.destructive}
+            />
+            <GlobalText style={styles.tripErrorText}>
+              {displayedTripError}
+            </GlobalText>
+          </View>
+        )}
+
+        {trip?.trip.unloadingCompleted === false &&
+          unloadingCompletedTripId !== trip.trip.id && (
+            <Button
+              title={t('profile.unloadingCompleted')}
+              onPress={() => setConfirmUnloadingVisible(true)}
+              loading={isSubmittingUnloading}
+            />
+          )}
+
+        <View style={styles.languageRow}>
+          <View style={styles.languageLabel}>
+            <Ionicons name="language-outline" size={18} color={COLORS.textMuted} />
+            <GlobalText style={styles.languageTitle}>{t('profile.language')}</GlobalText>
+          </View>
+          <LanguageToggle />
+        </View>
+
       </ScrollView>
 
       <ConfirmationModal
-        visible={confirmVisible}
-        title="Sign out?"
-        message="You will need to sign in again to see your trips."
-        confirmText="Sign out"
+        visible={confirmUnloadingVisible}
+        title={t('profile.unloadingConfirmTitle')}
+        message={t('profile.unloadingConfirmMessage')}
+        confirmText={t('common.yes')}
+        cancelText={t('common.no')}
+        loading={isSubmittingUnloading}
+        onConfirm={completeUnloading}
+        onCancel={() => setConfirmUnloadingVisible(false)}
+      />
+      <ConfirmationModal
+        visible={confirmLogoutVisible}
+        title={t('profile.signOutTitle')}
+        message={t('profile.signOutMessage')}
+        confirmText={t('profile.signOut')}
+        cancelText={t('common.cancel')}
         destructive
         loading={isLoggingOut}
         onConfirm={handleLogout}
-        onCancel={() => setConfirmVisible(false)}
+        onCancel={() => setConfirmLogoutVisible(false)}
       />
     </View>
   );

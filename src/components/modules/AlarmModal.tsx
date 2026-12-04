@@ -4,6 +4,8 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 
 import { COLORS } from '../../constants/theme';
+import { localizeKnownText } from '../../i18n/translations';
+import { useLanguage } from '../../context/LanguageContext';
 import { styles } from '../../styles/modules/AlarmModal';
 import { GlobalText } from '../GlobalText';
 import { Button } from '../primitives/Button';
@@ -18,7 +20,8 @@ interface AlarmModalProps {
 }
 
 /** Full-screen ringing alarm. Only the Stop button dismisses it (Android back is ignored, so it can't be closed by accident). */
-export const AlarmModal = ({ visible, title, message, stopLabel = 'Stop alarm', onStop }: AlarmModalProps) => {
+export const AlarmModal = ({ visible, title, message, stopLabel, onStop }: AlarmModalProps) => {
+  const { language, t } = useLanguage();
   const [pulse] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -35,6 +38,9 @@ export const AlarmModal = ({ visible, title, message, stopLabel = 'Stop alarm', 
 
   const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.15] });
   const rotate = pulse.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: ['0deg', '-12deg', '0deg', '12deg', '0deg'] });
+  const displayTitle = localizeKnownText(title, language);
+  const displayMessage = localizeKnownText(message, language);
+  const displayStopLabel = stopLabel ? localizeKnownText(stopLabel, language) : t('alarm.stop');
 
   return (
     <Modal visible={visible} animationType="fade" statusBarTranslucent onRequestClose={() => {}}>
@@ -45,9 +51,9 @@ export const AlarmModal = ({ visible, title, message, stopLabel = 'Stop alarm', 
             <Ionicons name="alarm" size={72} color={COLORS.white} />
           </Animated.View>
         </Animated.View>
-        <GlobalText style={styles.title}>{title}</GlobalText>
-        <GlobalText style={styles.message}>{message}</GlobalText>
-        <Button title={stopLabel} variant="dark" onPress={onStop} style={styles.button} />
+        <GlobalText style={styles.title}>{displayTitle}</GlobalText>
+        <GlobalText style={styles.message}>{displayMessage}</GlobalText>
+        <Button title={displayStopLabel} variant="dark" onPress={onStop} style={styles.button} />
       </View>
     </Modal>
   );

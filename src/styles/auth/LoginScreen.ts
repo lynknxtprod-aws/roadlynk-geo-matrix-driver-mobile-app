@@ -1,53 +1,49 @@
 import { StyleSheet } from 'react-native';
 
-import { COLORS, EYEBROW, FONTS, FONT_SIZE, SPACING } from '../../constants/theme';
+import { COLORS, FONT_SIZE, SPACING } from '../../constants/theme';
 import { LOGO_ASPECT } from '../../constants/images';
 import { rw } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.bg,
+    backgroundColor: COLORS.white,
   },
   content: {
     flexGrow: 1,
+    paddingHorizontal: SPACING['2xl'],
+    paddingTop: SPACING.sm,
+    paddingBottom: SPACING['2xl'],
+  },
+  main: {
+    flex: 1,
     justifyContent: 'center',
-    padding: SPACING.xl,
     gap: SPACING['2xl'],
+  },
+  hero: {
+    alignItems: 'center',
   },
   logo: {
-    alignSelf: 'center',
-    width: rw(150),
-    height: rw(150) / LOGO_ASPECT,
+    width: rw(116),
+    height: rw(116) / LOGO_ASPECT,
+    marginBottom: SPACING.md,
   },
-  card: {
-    padding: SPACING['2xl'],
-    gap: SPACING['2xl'],
-  },
-  header: {
-    gap: SPACING.xs,
-  },
-  eyebrow: {
-    ...EYEBROW,
-  },
-  title: {
-    fontSize: FONT_SIZE.xl,
-    fontFamily: FONTS.semiBold,
-    letterSpacing: -0.5,
-  },
-  subtitle: {
-    fontSize: FONT_SIZE.sm,
-    color: COLORS.textMuted,
-    lineHeight: 20,
+  brandAccent: {
+    width: 28,
+    height: 3,
+    borderRadius: 999,
+    backgroundColor: COLORS.accent,
   },
   form: {
-    gap: SPACING.lg,
+    gap: SPACING.xl,
   },
   formError: {
     fontSize: FONT_SIZE.sm,
     color: COLORS.destructive,
   },
   submit: {
+    height: 52,
+    borderRadius: 14,
     marginTop: SPACING.xs,
   },
 });

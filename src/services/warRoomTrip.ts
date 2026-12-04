@@ -117,7 +117,7 @@ const makeTrip = (
           : Math.round((distanceTravelledMeters / 1000) * 10) / 10,
     },
     factory: {
-      name: stringValue(factory?.factoryName) ?? previousTrip?.factory.name ?? "Factory",
+      name: stringValue(factory?.factoryName) ?? previousTrip?.factory.name ?? "",
       location: factoryLocation ?? previousTrip?.factory.location ?? null,
     },
     dealer:
@@ -128,6 +128,7 @@ const makeTrip = (
               previousTrip?.dealer?.name ??
               null,
             location: dealerLocation ?? previousTrip?.dealer?.location ?? null,
+            zoneRadiusMeters: previousTrip?.dealer?.zoneRadiusMeters ?? null,
           }
         : null,
     route: previousTrip?.route ?? [],

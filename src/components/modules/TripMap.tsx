@@ -4,11 +4,15 @@ import { WebView, WebViewMessageEvent } from 'react-native-webview';
 
 import { LEAFLET_CSS, LEAFLET_JS } from '../../constants/leafletBundle.generated';
 import { COLORS } from '../../constants/theme';
+import { useLanguage } from '../../context/LanguageContext';
 import type { DriverTrip } from '../../services/trips';
 import { styles } from '../../styles/modules/TripMap';
 import { GlobalText } from '../GlobalText';
 
-type MapData = Pick<DriverTrip, 'factory' | 'dealer' | 'route' | 'position'>;
+type TripMapData = Pick<DriverTrip, 'factory' | 'dealer' | 'route' | 'position'>;
+type MapData = TripMapData & {
+  labels: { youAreHere: string };
+};
 
 /**
  * Map tiles: the same free OpenStreetMap tiles as the web driver page (driver.html).
@@ -66,7 +70,7 @@ const MAP_HTML = `<!doctype html>
         iconSize: [34, 34], iconAnchor: [17, 17],
       });
     };
-    var layers = { route: null, start: null, end: null, truck: null, trail: null };
+    var layers = { route: null, start: null, end: null, truck: null, trail: null, dealerZone: null };
     var trail = [];
     var fitted = false;
 
@@ -87,7 +91,28 @@ const MAP_HTML = `<!doctype html>
 
       setMarker('start', d.factory && d.factory.location, pin('${COLORS.success}'), d.factory && d.factory.name);
       setMarker('end', d.dealer && d.dealer.location, pin('${COLORS.accent}'), d.dealer && d.dealer.name);
-      setMarker('truck', d.position, truckIcon(), 'You are here');
+      var dealerLocation = d.dealer && d.dealer.location;
+      var zoneRadius = Number(d.dealer && d.dealer.zoneRadiusMeters);
+      if (dealerLocation && Number.isFinite(dealerLocation.lat) && Number.isFinite(dealerLocation.lng) && zoneRadius > 0) {
+        var dealerPoint = [dealerLocation.lat, dealerLocation.lng];
+        if (layers.dealerZone) {
+          layers.dealerZone.setLatLng(dealerPoint);
+          layers.dealerZone.setRadius(zoneRadius);
+        } else {
+          layers.dealerZone = L.circle(dealerPoint, {
+            radius: zoneRadius,
+            color: '${COLORS.accent}',
+            weight: 3,
+            dashArray: '5 5',
+            fillColor: '${COLORS.accent}',
+            fillOpacity: 0.14,
+          }).addTo(map);
+        }
+      } else if (layers.dealerZone) {
+        map.removeLayer(layers.dealerZone);
+        layers.dealerZone = null;
+      }
+      setMarker('truck', d.position, truckIcon(), d.labels.youAreHere);
       if (d.position) {
         layers.truck.setIcon(truckIcon(d.position.heading));
         layers.truck.setZIndexOffset(1000);
@@ -108,6 +133,10 @@ const MAP_HTML = `<!doctype html>
       if (!fitted && size.x > 0 && size.y > 0) {
         var pts = line.slice();
         ['start', 'end', 'truck'].forEach(function (k) { if (layers[k]) pts.push(layers[k].getLatLng()); });
+        if (layers.dealerZone) {
+          var zoneBounds = layers.dealerZone.getBounds();
+          pts.push(zoneBounds.getNorthWest(), zoneBounds.getSouthEast());
+        }
         if (pts.length) { map.fitBounds(L.latLngBounds(pts), { padding: [32, 32], maxZoom: 15 }); fitted = true; }
       }
     };
@@ -122,15 +151,21 @@ const MAP_HTML = `<!doctype html>
 </body></html>`;
 
 /** Leaflet map (in a WebView) showing the trip route, start/end stops and the truck's live position. */
-export const TripMap = ({ data }: { data: MapData }) => {
+export const TripMap = ({ data, fullPage = false }: { data: TripMapData; fullPage?: boolean }) => {
+  const { t } = useLanguage();
   const webRef = useRef<WebView<object>>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [offline, setOffline] = useState(false);
 
-  const push = useCallback((d: MapData) => {
-    webRef.current?.injectJavaScript(`window.updateTrip && window.updateTrip(${JSON.stringify(d)}); true;`);
-  }, []);
+  const push = useCallback((d: TripMapData) => {
+    const localizedData: MapData = {
+      ...d,
+      factory: { ...d.factory, name: d.factory.name || t('trip.factory') },
+      labels: { youAreHere: t('trip.youAreHere') },
+    };
+    webRef.current?.injectJavaScript(`window.updateTrip && window.updateTrip(${JSON.stringify(localizedData)}); true;`);
+  }, [t]);
 
   // Send every new poll result to the already-loaded map (no reload).
   useEffect(() => {
@@ -153,7 +188,7 @@ export const TripMap = ({ data }: { data: MapData }) => {
   }, [ready]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, fullPage ? styles.fullPage : styles.card]}>
       {/* Explicit type arg: the lib types WebView<P = undefined>, which collapses props to never. */}
       <WebView<object>
         ref={webRef}
@@ -172,12 +207,12 @@ export const TripMap = ({ data }: { data: MapData }) => {
       )}
       {failed && (
         <View style={styles.overlay}>
-          <GlobalText style={styles.message}>Map could not be loaded.</GlobalText>
+          <GlobalText style={styles.message}>{t('map.failed')}</GlobalText>
         </View>
       )}
       {offline && !failed && (
-        <View style={styles.banner}>
-          <GlobalText style={styles.bannerText}>Map tiles can&apos;t load — check the internet connection.</GlobalText>
+        <View style={fullPage ? styles.fullPageBanner : styles.banner}>
+          <GlobalText style={styles.bannerText}>{t('map.tilesOffline')}</GlobalText>
         </View>
       )}
     </View>

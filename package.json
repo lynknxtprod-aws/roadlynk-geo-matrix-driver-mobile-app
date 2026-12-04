@@ -4,6 +4,7 @@
   "main": "index.ts",
   "dependencies": {
     "@expo-google-fonts/ibm-plex-sans": "^0.4.1",
+    "@expo-google-fonts/noto-sans-tamil": "^0.4.3",
     "@expo-google-fonts/poppins": "^0.4.1",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -53,7 +54,7 @@
     "android": "expo run:android",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/services/warRoomTrip.test.mjs",
+    "test": "tsx --test src/services/warRoomTrip.test.mjs src/i18n/translations.test.mjs",
     "postinstall": "node scripts/generate-leaflet-bundle.js"
   },
   "private": true

@@ -31,7 +31,15 @@ export type ActiveTrip = {
 
 /** GET /api/driver-trip/:tripId/details (fields the app uses). */
 type TripDetailsResponse = {
-  trip: { dealer: { dealerName: string } | null };
+  trip: {
+    dealerZoneKm?: number | null;
+    dealer: { dealerName: string; location?: GeoPoint | null } | null;
+    dc?: {
+      snapshot?: {
+        client?: { zoneKm?: number | null } | null;
+      } | null;
+    } | null;
+  };
   truckLocation: {
     location: {
       lat: number;
@@ -70,7 +78,7 @@ export type DriverTrip = {
     distanceTravelledKm: number;
   };
   factory: TripStop;
-  dealer: TripStop | null;
+  dealer: (TripStop & { zoneRadiusMeters?: number | null }) | null;
   /** Approved route as GeoJSON coordinates: [lng, lat]. */
   route: [number, number][];
   routeKm: number | null;
@@ -124,6 +132,13 @@ export async function getCurrentTrip(): Promise<DriverTrip | null> {
   ]);
   const approved = route?.approvedRoute;
   const truckAt = details?.truckLocation?.location;
+  const dealerZoneKm =
+    details?.trip.dealerZoneKm ??
+    details?.trip.dc?.snapshot?.client?.zoneKm;
+  const dealerZoneRadiusMeters =
+    typeof dealerZoneKm === 'number' && Number.isFinite(dealerZoneKm) && dealerZoneKm > 0
+      ? dealerZoneKm * 1000
+      : null;
 
   return {
     trip: {
@@ -143,7 +158,13 @@ export async function getCurrentTrip(): Promise<DriverTrip | null> {
     },
     dealer:
       details?.trip.dealer || approved
-        ? { name: details?.trip.dealer?.dealerName ?? approved?.to.name ?? null, location: toLatLng(approved?.to.location) }
+        ? {
+            name: details?.trip.dealer?.dealerName ?? approved?.to.name ?? null,
+            location:
+              toLatLng(details?.trip.dealer?.location) ??
+              toLatLng(approved?.to.location),
+            zoneRadiusMeters: dealerZoneRadiusMeters,
+          }
         : null,
     route: approved?.route.geometry.coordinates ?? [],
     routeKm: approved ? round1(approved.route.distanceMeters / 1000) : (trip.sapKm ?? null),

@@ -1,14 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { LogBox } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useFonts } from 'expo-font';
-import {
-  IBMPlexSans_400Regular,
-  IBMPlexSans_500Medium,
-  IBMPlexSans_600SemiBold,
-  IBMPlexSans_700Bold,
-} from '@expo-google-fonts/ibm-plex-sans';
-import { Poppins_600SemiBold, Poppins_700Bold } from '@expo-google-fonts/poppins';
 import * as ExpoSplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -21,6 +13,7 @@ import { ToastProvider } from './src/context/ToastContext';
 import { SplashScreen } from './src/components/screens/auth/SplashScreen';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { appStyles } from './src/styles/app';
+import { LanguageProvider } from './src/context/LanguageContext';
 
 // Silence non-critical warnings in production builds.
 if (!__DEV__) {
@@ -31,21 +24,7 @@ if (!__DEV__) {
 ExpoSplashScreen.preventAutoHideAsync();
 
 export default function App() {
-  // Same type as the RoadLynk web apps: IBM Plex Sans for UI, Poppins for the logo.
-  const [fontsLoaded, fontError] = useFonts({
-    IBMPlexSans_400Regular,
-    IBMPlexSans_500Medium,
-    IBMPlexSans_600SemiBold,
-    IBMPlexSans_700Bold,
-    Poppins_600SemiBold,
-    Poppins_700Bold,
-  });
-
-  useEffect(() => {
-    if (fontError) console.error('[ROADLYNK] Font loading error:', fontError);
-  }, [fontError]);
-
-  // Show the splash for a minimum time to avoid a flash.
+  // Keep the splash visible briefly to avoid a flash during app startup.
   const [minimumSplashDone, setMinimumSplashDone] = useState(false);
   useEffect(() => {
     ExpoSplashScreen.hideAsync();
@@ -53,29 +32,30 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Continue even if fonts fail: they are cosmetic and must not trap the app on the splash.
-  const showApp = (fontsLoaded || !!fontError) && minimumSplashDone;
+  const showApp = minimumSplashDone;
 
   return (
-    <ErrorBoundary>
-      <GestureHandlerRootView style={appStyles.root}>
-        <KeyboardProvider>
-          <SafeAreaProvider>
-            <StatusBar style="dark" />
-            {showApp ? (
-              <ToastProvider>
-                <AuthProvider>
-                  <AlarmProvider>
-                    <AppNavigator />
-                  </AlarmProvider>
-                </AuthProvider>
-              </ToastProvider>
-            ) : (
-              <SplashScreen />
-            )}
-          </SafeAreaProvider>
-        </KeyboardProvider>
-      </GestureHandlerRootView>
-    </ErrorBoundary>
+    <LanguageProvider>
+      <ErrorBoundary>
+        <GestureHandlerRootView style={appStyles.root}>
+          <KeyboardProvider>
+            <SafeAreaProvider>
+              <StatusBar style="dark" />
+              {showApp ? (
+                <ToastProvider>
+                  <AuthProvider>
+                    <AlarmProvider>
+                      <AppNavigator />
+                    </AlarmProvider>
+                  </AuthProvider>
+                </ToastProvider>
+              ) : (
+                <SplashScreen />
+              )}
+            </SafeAreaProvider>
+          </KeyboardProvider>
+        </GestureHandlerRootView>
+      </ErrorBoundary>
+    </LanguageProvider>
   );
 }
