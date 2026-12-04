@@ -1,38 +1,57 @@
 import { StyleSheet } from 'react-native';
 
-import { COLORS, FONTS, FONT_SIZE, SPACING } from '../../constants/theme';
+import {
+  BORDER_RADIUS,
+  COLORS,
+  FONTS,
+  FONT_SIZE,
+  shadowCard,
+  SPACING,
+} from '../../constants/theme';
 
 export const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.accent,
+    backgroundColor: COLORS.bg,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: SPACING['3xl'],
+    padding: SPACING.xl,
+  },
+  card: {
+    width: '100%',
+    maxWidth: 440,
+    alignItems: 'center',
+    backgroundColor: COLORS.card,
+    borderRadius: BORDER_RADIUS['2xl'],
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    padding: SPACING['2xl'],
     gap: SPACING.lg,
+    ...shadowCard,
   },
   iconRing: {
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    width: 68,
+    height: 68,
+    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: SPACING.xl,
+    marginBottom: SPACING.xs,
   },
   title: {
-    fontFamily: FONTS.bold,
-    fontSize: FONT_SIZE['2xl'],
-    color: COLORS.white,
+    fontFamily: FONTS.semiBold,
+    fontSize: FONT_SIZE.xl,
+    color: COLORS.text,
     textAlign: 'center',
   },
   message: {
-    fontSize: FONT_SIZE.md,
-    color: 'rgba(255, 255, 255, 0.9)',
+    fontSize: FONT_SIZE.sm,
+    color: COLORS.textMuted,
     textAlign: 'center',
+    lineHeight: 22,
   },
   button: {
     alignSelf: 'stretch',
-    marginTop: SPACING['3xl'],
+    marginTop: SPACING.sm,
   },
 });

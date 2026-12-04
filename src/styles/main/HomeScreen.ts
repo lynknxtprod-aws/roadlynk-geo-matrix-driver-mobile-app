@@ -131,7 +131,8 @@ export const styles = StyleSheet.create({
     fontFamily: FONTS.semiBold,
   },
   bagSubtitle: {
-    fontSize: FONT_SIZE.sm,
+    fontSize: FONT_SIZE.xs,
+    lineHeight: 16,
     color: COLORS.textMuted,
   },
   routeSummary: {

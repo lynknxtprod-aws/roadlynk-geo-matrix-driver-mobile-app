@@ -45,10 +45,10 @@ export const HomeScreen = () => {
     });
   };
 
-  const routeDistance =
-    trip?.routeKm == null
-      ? null
-      : trip.routeKm.toLocaleString(language === "ta" ? "ta-IN" : "en-IN");
+  const tripDistance =
+    trip?.trip.distanceTravelledKm.toLocaleString(
+      language === "ta" ? "ta-IN" : "en-IN",
+    ) ?? null;
 
   return (
     <View style={styles.root}>
@@ -175,9 +175,9 @@ export const HomeScreen = () => {
               <View style={styles.routeDistance}>
                 <View style={styles.routeDistanceValue}>
                   <GlobalText style={styles.routeDistanceNumber}>
-                    {routeDistance ?? "—"}
+                    {tripDistance ?? "—"}
                   </GlobalText>
-                  {routeDistance !== null && (
+                  {tripDistance !== null && (
                     <GlobalText style={styles.routeDistanceUnit}>km</GlobalText>
                   )}
                 </View>

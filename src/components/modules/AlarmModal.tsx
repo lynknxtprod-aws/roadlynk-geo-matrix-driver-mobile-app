@@ -37,7 +37,7 @@ export const AlarmModal = ({ visible, title, message, stopLabel, onStop }: Alarm
   }, [visible, pulse]);
 
   const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.15] });
-  const rotate = pulse.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: ['0deg', '-12deg', '0deg', '12deg', '0deg'] });
+  const rotate = pulse.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: ['0deg', '-6deg', '0deg', '6deg', '0deg'] });
   const displayTitle = localizeKnownText(title, language);
   const displayMessage = localizeKnownText(message, language);
   const displayStopLabel = stopLabel ? localizeKnownText(stopLabel, language) : t('alarm.stop');
@@ -45,15 +45,22 @@ export const AlarmModal = ({ visible, title, message, stopLabel, onStop }: Alarm
   return (
     <Modal visible={visible} animationType="fade" statusBarTranslucent onRequestClose={() => {}}>
       <View style={styles.root}>
-        <StatusBar style="light" hidden />
-        <Animated.View style={[styles.iconRing, { transform: [{ scale }] }]}>
-          <Animated.View style={{ transform: [{ rotate }] }}>
-            <Ionicons name="alarm" size={72} color={COLORS.white} />
+        <StatusBar style="dark" hidden />
+        <View style={styles.card}>
+          <Animated.View style={[styles.iconRing, { transform: [{ scale }] }]}>
+            <Animated.View style={{ transform: [{ rotate }] }}>
+              <Ionicons name="alarm" size={36} color={COLORS.accent} />
+            </Animated.View>
           </Animated.View>
-        </Animated.View>
-        <GlobalText style={styles.title}>{displayTitle}</GlobalText>
-        <GlobalText style={styles.message}>{displayMessage}</GlobalText>
-        <Button title={displayStopLabel} variant="dark" onPress={onStop} style={styles.button} />
+          <GlobalText style={styles.title}>{displayTitle}</GlobalText>
+          <GlobalText style={styles.message}>{displayMessage}</GlobalText>
+          <Button
+            title={displayStopLabel}
+            variant="dark"
+            onPress={onStop}
+            style={styles.button}
+          />
+        </View>
       </View>
     </Modal>
   );
