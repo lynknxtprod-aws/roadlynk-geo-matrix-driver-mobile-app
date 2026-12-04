@@ -26,13 +26,22 @@ export type ActiveTrip = {
   /** The distance alert (bag-count push) was sent. */
   thresholdAlertSent: boolean;
   bagCountSubmittedAt?: string | null;
+  unloadingCompleted?: boolean;
 };
 
 /** GET /api/driver-trip/:tripId/details (fields the app uses). */
 type TripDetailsResponse = {
   trip: { dealer: { dealerName: string } | null };
   truckLocation: {
-    location: { lat: number; lng: number; heading: number; recordedAt: string } | null;
+    location: {
+      lat: number;
+      lng: number;
+      heading: number;
+      recordedAt: string;
+      receivedAt?: string;
+      speedKmph?: number;
+      provider?: string;
+    } | null;
   } | null;
 };
 
@@ -57,6 +66,7 @@ export type DriverTrip = {
     routeStatus: string;
     enteredDealerLocation: boolean;
     bagCountPending: boolean;
+    unloadingCompleted?: boolean;
     distanceTravelledKm: number;
   };
   factory: TripStop;
@@ -65,7 +75,13 @@ export type DriverTrip = {
   route: [number, number][];
   routeKm: number | null;
   /** Truck's last reported location. */
-  position: (LatLng & { at?: string; heading?: number }) | null;
+  position: (LatLng & {
+    at?: string;
+    receivedAt?: string;
+    heading?: number;
+    speedKmph?: number;
+    provider?: string;
+  }) | null;
 };
 
 export type BagCountAnswer = { answer: 'yes'; bagCount: number } | { answer: 'no' };
@@ -118,6 +134,7 @@ export async function getCurrentTrip(): Promise<DriverTrip | null> {
       routeStatus: trip.routeStatus,
       enteredDealerLocation: trip.enteredDealerLocation,
       bagCountPending: isBagCountPending(trip),
+      unloadingCompleted: trip.unloadingCompleted,
       distanceTravelledKm: round1(trip.distanceTravelledMeters / 1000),
     },
     factory: {
@@ -130,7 +147,17 @@ export async function getCurrentTrip(): Promise<DriverTrip | null> {
         : null,
     route: approved?.route.geometry.coordinates ?? [],
     routeKm: approved ? round1(approved.route.distanceMeters / 1000) : (trip.sapKm ?? null),
-    position: truckAt ? { lat: truckAt.lat, lng: truckAt.lng, heading: truckAt.heading, at: truckAt.recordedAt } : null,
+    position: truckAt
+      ? {
+          lat: truckAt.lat,
+          lng: truckAt.lng,
+          heading: truckAt.heading,
+          at: truckAt.recordedAt,
+          receivedAt: truckAt.receivedAt,
+          speedKmph: truckAt.speedKmph,
+          provider: truckAt.provider,
+        }
+      : null,
   };
 }
 
@@ -140,4 +167,9 @@ export async function getCurrentTrip(): Promise<DriverTrip | null> {
  */
 export async function submitBagCount(tripId: string, body: BagCountAnswer): Promise<void> {
   await api.post(`/api/driver-trip/${tripId}/bag-count`, body);
+}
+
+/** POST /api/driver-trip/:tripId/unloading-completed. */
+export async function submitUnloadingCompleted(tripId: string): Promise<void> {
+  await api.post(`/api/driver-trip/${tripId}/unloading-completed`, { unloadingCompleted: true });
 }

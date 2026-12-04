@@ -78,7 +78,7 @@ const MAP_HTML = `<!doctype html>
     };
 
     window.updateTrip = function (d) {
-      // Leaflet never retries failed tiles; retry on each poll so the map recovers when the network does.
+      // Leaflet never retries failed tiles; retry on each update so the map recovers when the network does.
       if (tileErrors) { tileErrors = 0; tiles.redraw(); }
 
       var line = (d.route || []).map(function (c) { return [c[1], c[0]]; }); // [lng,lat] -> [lat,lng]

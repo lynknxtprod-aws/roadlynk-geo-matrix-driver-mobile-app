@@ -95,6 +95,15 @@ async function refreshAccessToken(): Promise<string | null> {
   }
 }
 
+export async function refreshSessionForSocket(): Promise<string | null> {
+  refreshing ??= refreshAccessToken().finally(() => {
+    refreshing = null;
+  });
+  const accessToken = await refreshing;
+  if (!accessToken) onSessionExpired?.();
+  return accessToken;
+}
+
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
 
 // The access token lasts 2 hours. On a 401, refresh it once and retry the request;

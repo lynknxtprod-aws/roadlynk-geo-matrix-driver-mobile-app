@@ -1,7 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { formatDistanceToNow } from 'date-fns';
 
 import { COLORS } from '../../constants/theme';
 import type { DriverTrip, LatLng } from '../../services/trips';
@@ -12,8 +11,6 @@ import { TripMap } from './TripMap';
 
 const formatCoords = (loc: LatLng | null | undefined) =>
   loc ? `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}` : 'Not available';
-
-const timeAgo = (iso?: string) => (iso ? formatDistanceToNow(new Date(iso), { addSuffix: true }) : null);
 
 const ROUTE_STATUS_LABEL: Record<string, string> = {
   on_route: 'On route',
@@ -33,9 +30,48 @@ const StopRow = ({ color, label, name, location }: { color: string; label: strin
 );
 
 /** Map + journey card (+ live location when known) for a trip. */
+export const TripLocationDetails = ({
+  position,
+}: {
+  position: DriverTrip["position"];
+}) => {
+  if (!position) return null;
+
+  return (
+    <Card style={styles.card}>
+      <View style={styles.cardHeader}>
+        <GlobalText style={styles.cardTitle}>Current location</GlobalText>
+        <Ionicons name="navigate" size={18} color={COLORS.info} />
+      </View>
+      <GlobalText style={styles.coords}>{formatCoords(position)}</GlobalText>
+      <View style={styles.statsRow}>
+        <View style={styles.stat}>
+          <GlobalText style={styles.statValue}>
+            {position.speedKmph != null ? `${position.speedKmph} km/h` : "—"}
+          </GlobalText>
+          <GlobalText style={styles.statLabel}>Speed</GlobalText>
+        </View>
+        <View style={styles.stat}>
+          <GlobalText style={styles.statValue}>
+            {position.heading != null ? `${position.heading}°` : "—"}
+          </GlobalText>
+          <GlobalText style={styles.statLabel}>Heading</GlobalText>
+        </View>
+      </View>
+      <GlobalText style={styles.muted}>
+        Recorded {position.at ? new Date(position.at).toLocaleString() : "—"}
+      </GlobalText>
+      <GlobalText style={styles.muted}>
+        Received {position.receivedAt ? new Date(position.receivedAt).toLocaleString() : "—"}
+      </GlobalText>
+      {!!position.provider && <GlobalText style={styles.muted}>{position.provider}</GlobalText>}
+    </Card>
+  );
+};
+
+/** Map + journey card (+ live location when known) for a trip. */
 export const TripDetails = ({ data }: { data: DriverTrip }) => {
   const { trip, factory, dealer, position, routeKm } = data;
-  const lastSeen = timeAgo(position?.at);
   const status = trip.routeStatus ? (ROUTE_STATUS_LABEL[trip.routeStatus] ?? trip.routeStatus.replace(/_/g, ' ')) : null;
 
   return (
@@ -80,16 +116,7 @@ export const TripDetails = ({ data }: { data: DriverTrip }) => {
         )}
       </Card>
 
-      {!!position && (
-        <Card style={styles.card}>
-          <View style={styles.cardHeader}>
-            <GlobalText style={styles.cardTitle}>Current location</GlobalText>
-            <Ionicons name="navigate" size={18} color={COLORS.info} />
-          </View>
-          <GlobalText style={styles.coords}>{formatCoords(position)}</GlobalText>
-          {!!lastSeen && <GlobalText style={styles.muted}>Reported {lastSeen}</GlobalText>}
-        </Card>
-      )}
+      <TripLocationDetails position={position} />
     </>
   );
 };
