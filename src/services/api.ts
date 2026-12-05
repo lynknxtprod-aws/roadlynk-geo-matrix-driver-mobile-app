@@ -4,7 +4,7 @@ import { secureStorage, STORAGE_KEYS } from '../utils/secureStorage';
 
 // Server origin; request paths include the `/api` prefix. Falls back to the local
 // geo-matrix server as seen from the Android emulator (10.0.2.2 = the host machine).
-export const BASE_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3000')
+export const BASE_URL = (process.env.EXPO_PUBLIC_API_URL)
   .replace(/\/+$/, '')
   .replace(/\/api$/, '');
 

@@ -2,6 +2,7 @@
   "expo": {
     "name": "RoadLynk Driver",
     "slug": "roadlynk-mobile-driver",
+    "usesCleartextTraffic": true,
     "scheme": "roadlynkdriver",
     "version": "1.0.0",
     "orientation": "portrait",
