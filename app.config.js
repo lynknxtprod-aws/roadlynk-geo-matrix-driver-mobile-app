@@ -19,6 +19,24 @@ module.exports = ({ config }) => {
     plugins: [
       ...(config.plugins ?? []),
       ['react-native-maps', { androidGoogleMapsApiKey: googleMapsApiKey }],
+      [
+        'expo-build-properties',
+        {
+          android: {
+            // Release builds are minified by R8. WorkManager (used by Firebase / expo-notifications)
+            // finds its Room database class by name at startup; without these rules R8 renames or
+            // strips it and the app crashes on launch ("Failed to create an instance of class
+            // androidx.work.impl.WorkDatabase"). Debug builds aren't minified, so they never showed it.
+            extraProguardRules: [
+              '-keep class * extends androidx.room.RoomDatabase { *; }',
+              '-keep class androidx.work.impl.WorkDatabase_Impl { *; }',
+              '-keepnames class androidx.work.impl.WorkDatabase',
+              '-keep class androidx.work.** { *; }',
+              '-keep class androidx.room.** { *; }',
+            ].join('\n'),
+          },
+        },
+      ],
     ],
   };
 };
