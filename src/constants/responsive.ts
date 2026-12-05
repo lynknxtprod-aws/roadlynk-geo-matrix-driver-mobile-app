@@ -36,8 +36,15 @@ export const useResponsive = () => {
 
 const widthScale = () => Math.min(cachedWidth, MAX_TABLET_WIDTH) / BASE_WIDTH;
 
-/** Responsive font size. */
-export const rf = (size: number): number => Math.round(size * widthScale());
+/**
+ * Moderate scale: grows/shrinks with screen width, but only by `factor` of the difference,
+ * so text and spacing stay readable on small phones and don't balloon on big ones.
+ */
+export const ms = (size: number, factor = 0.5): number =>
+  Math.round(size + (size * widthScale() - size) * factor);
+
+/** Responsive font size (moderately scaled). */
+export const rf = (size: number): number => ms(size);
 
 /** Responsive width (horizontal padding, icon sizes, widths). */
 export const rw = (size: number): number => Math.round(size * widthScale());

@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { BORDER_RADIUS, COLORS, FONT_SIZE, SPACING } from '../constants/theme';
+import { ms, rf } from '../constants/responsive';
 
 export const styles = StyleSheet.create({
   container: {
@@ -11,23 +12,23 @@ export const styles = StyleSheet.create({
     padding: SPACING['2xl'],
   },
   title: {
-    fontSize: 22,
+    fontSize: rf(22),
     fontWeight: '700',
     color: COLORS.text,
     marginBottom: SPACING.md,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: rf(15),
     color: COLORS.textMuted,
     textAlign: 'center',
     marginBottom: SPACING['3xl'],
-    lineHeight: 22,
+    lineHeight: rf(22),
   },
   button: {
     backgroundColor: COLORS.accent,
     paddingHorizontal: SPACING['3xl'],
-    paddingVertical: 14,
+    paddingVertical: ms(14),
     borderRadius: BORDER_RADIUS.md,
     marginBottom: SPACING['2xl'],
   },
@@ -44,7 +45,7 @@ export const styles = StyleSheet.create({
     maxHeight: 300,
   },
   errorText: {
-    fontSize: 11,
+    fontSize: rf(11),
     fontFamily: 'monospace',
     color: COLORS.destructive,
   },

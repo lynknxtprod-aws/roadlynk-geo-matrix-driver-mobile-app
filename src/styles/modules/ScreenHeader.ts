@@ -1,13 +1,14 @@
 import { StyleSheet } from 'react-native';
 
 import { COLORS, FONTS, FONT_SIZE, SPACING } from '../../constants/theme';
+import { ms, rf } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
   container: {
     backgroundColor: COLORS.bg,
   },
   row: {
-    minHeight: 64,
+    minHeight: ms(64),
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
@@ -21,12 +22,12 @@ export const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   logo: {
-    width: 44,
-    height: 38,
+    width: ms(44),
+    height: ms(38),
   },
   logoButton: {
-    width: 44,
-    height: 38,
+    width: ms(44),
+    height: ms(38),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -44,12 +45,12 @@ export const styles = StyleSheet.create({
     fontFamily: FONTS.semiBold,
     fontSize: FONT_SIZE.md,
     color: COLORS.text,
-    lineHeight: 20,
+    lineHeight: rf(20),
   },
   title: {
     fontFamily: FONTS.regular,
     fontSize: FONT_SIZE.xs,
     color: COLORS.textMuted,
-    lineHeight: 16,
+    lineHeight: rf(16),
   },
 });

@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { BORDER_RADIUS, COLORS, FONTS, FONT_SIZE, SPACING } from '../../constants/theme';
+import { ms } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
   card: {
@@ -31,15 +32,15 @@ export const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   stopDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    marginTop: 4,
+    width: ms(12),
+    height: ms(12),
+    borderRadius: ms(6),
+    marginTop: ms(4),
   },
   stopConnector: {
     width: 2,
     height: SPACING.md,
-    marginLeft: 5,
+    marginLeft: ms(5),
     marginVertical: -SPACING.sm,
     backgroundColor: COLORS.border,
   },

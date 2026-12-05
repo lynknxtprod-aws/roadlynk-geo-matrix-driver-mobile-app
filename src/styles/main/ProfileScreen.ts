@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
-import { BORDER_RADIUS, COLORS, FONTS, FONT_SIZE, SPACING } from '../../constants/theme';
+import { BORDER_RADIUS, COLORS, FONTS, FONT_SIZE, SPACING, BUTTON_RADIUS } from '../../constants/theme';
+import { ms, rf } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
   root: {
@@ -26,7 +27,7 @@ export const styles = StyleSheet.create({
   name: {
     fontSize: FONT_SIZE.lg,
     fontFamily: FONTS.semiBold,
-    lineHeight: 26,
+    lineHeight: rf(26),
   },
   phoneRow: {
     flexDirection: 'row',
@@ -40,13 +41,13 @@ export const styles = StyleSheet.create({
   signOutAction: {
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 52,
+    minWidth: ms(52),
     paddingVertical: SPACING.xs,
   },
   signOutIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: ms(42),
+    height: ms(42),
+    borderRadius: BUTTON_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.accent,

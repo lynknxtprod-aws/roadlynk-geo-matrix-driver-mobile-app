@@ -27,7 +27,6 @@ export const LanguageToggle = () => {
             <GlobalText
               style={[
                 styles.label,
-                option === "ta" && styles.tamilLabel,
                 selected && styles.selectedLabel,
               ]}
             >

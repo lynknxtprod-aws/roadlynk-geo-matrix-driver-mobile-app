@@ -82,6 +82,12 @@ const makeTrip = (
   const truck = record(active.truck);
   const factory = record(active.factory);
   const destination = record(active.destination);
+  // Factory/dealer names come from the details API (trip.factory.factoryName,
+  // trip.dc.snapshot.dealer.dealerName); socket values only fill in when the API had none.
+  const socketDealerName =
+    stringValue(record(record(record(active.dc)?.snapshot)?.dealer)?.dealerName) ??
+    stringValue(record(active.dealer)?.dealerName) ??
+    stringValue(destination?.name);
   const sameTrip = previous?.trip.id === activeTripId;
   const previousTrip = sameTrip ? previous : null;
   const distanceTravelledMeters = numberValue(active.distanceTravelledMeters);
@@ -104,6 +110,10 @@ const makeTrip = (
       startedAt: stringValue(active.startedAt) ?? previousTrip?.trip.startedAt ?? "",
       routeStatus:
         stringValue(active.routeStatus) ?? previousTrip?.trip.routeStatus ?? "on_route",
+      // null from the server means "never deviated"; a missing field keeps what we had.
+      lastDeviationAt:
+        stringValue(active.lastDeviationAt) ??
+        (active.lastDeviationAt === null ? null : previousTrip?.trip.lastDeviationAt ?? null),
       enteredDealerLocation,
       bagCountPending:
         Boolean(active.dcId) && thresholdAlertSent && !bagCountSubmittedAt,
@@ -117,16 +127,13 @@ const makeTrip = (
           : Math.round((distanceTravelledMeters / 1000) * 10) / 10,
     },
     factory: {
-      name: stringValue(factory?.factoryName) ?? previousTrip?.factory.name ?? "",
+      name: previousTrip?.factory.name || stringValue(factory?.factoryName) || "",
       location: factoryLocation ?? previousTrip?.factory.location ?? null,
     },
     dealer:
-      destination || previousTrip?.dealer
+      destination || socketDealerName || previousTrip?.dealer
         ? {
-            name:
-              stringValue(destination?.name) ??
-              previousTrip?.dealer?.name ??
-              null,
+            name: previousTrip?.dealer?.name || socketDealerName || null,
             location: dealerLocation ?? previousTrip?.dealer?.location ?? null,
             zoneRadiusMeters: previousTrip?.dealer?.zoneRadiusMeters ?? null,
           }

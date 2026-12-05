@@ -22,6 +22,8 @@ export type ActiveTrip = {
   permittedKm?: number | null;
   distanceTravelledMeters: number;
   routeStatus: 'on_route' | 'deviated';
+  /** When the truck last left the approved route (ISO), or null if it never has. */
+  lastDeviationAt?: string | null;
   enteredDealerLocation: boolean;
   /** The distance alert (bag-count push) was sent. */
   thresholdAlertSent: boolean;
@@ -33,10 +35,12 @@ export type ActiveTrip = {
 type TripDetailsResponse = {
   trip: {
     dealerZoneKm?: number | null;
+    factory?: { factoryName?: string | null } | null;
     dealer: { dealerName: string; location?: GeoPoint | null } | null;
     dc?: {
       snapshot?: {
         client?: { zoneKm?: number | null } | null;
+        dealer?: { dealerName?: string | null } | null;
       } | null;
     } | null;
   };
@@ -72,6 +76,8 @@ export type DriverTrip = {
     dcNumber?: string | null;
     startedAt: string;
     routeStatus: string;
+    /** When the truck last left the approved route (ISO), or null. */
+    lastDeviationAt?: string | null;
     enteredDealerLocation: boolean;
     bagCountPending: boolean;
     unloadingCompleted?: boolean;
@@ -139,6 +145,13 @@ export async function getCurrentTrip(): Promise<DriverTrip | null> {
     typeof dealerZoneKm === 'number' && Number.isFinite(dealerZoneKm) && dealerZoneKm > 0
       ? dealerZoneKm * 1000
       : null;
+  // Names: trip.factory.factoryName and trip.dc.snapshot.dealer.dealerName (or trip.dealer.dealerName).
+  const factoryName = details?.trip.factory?.factoryName || trip.factory.factoryName;
+  const dealerName =
+    details?.trip.dc?.snapshot?.dealer?.dealerName ||
+    details?.trip.dealer?.dealerName ||
+    approved?.to.name ||
+    null;
 
   return {
     trip: {
@@ -147,19 +160,20 @@ export async function getCurrentTrip(): Promise<DriverTrip | null> {
       dcNumber: trip.dcNumber,
       startedAt: trip.startedAt,
       routeStatus: trip.routeStatus,
+      lastDeviationAt: trip.lastDeviationAt ?? null,
       enteredDealerLocation: trip.enteredDealerLocation,
       bagCountPending: isBagCountPending(trip),
       unloadingCompleted: trip.unloadingCompleted,
       distanceTravelledKm: round1(trip.distanceTravelledMeters / 1000),
     },
     factory: {
-      name: trip.factory.factoryName,
+      name: factoryName,
       location: toLatLng(trip.factory.location) ?? toLatLng(approved?.from.location),
     },
     dealer:
-      details?.trip.dealer || approved
+      details?.trip.dealer || dealerName || approved
         ? {
-            name: details?.trip.dealer?.dealerName ?? approved?.to.name ?? null,
+            name: dealerName,
             location:
               toLatLng(details?.trip.dealer?.location) ??
               toLatLng(approved?.to.location),

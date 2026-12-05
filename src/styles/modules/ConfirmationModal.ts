@@ -1,37 +1,58 @@
 import { StyleSheet } from 'react-native';
 
-import { BORDER_RADIUS, COLORS, FONTS, FONT_SIZE, shadowCard, SPACING } from '../../constants/theme';
+import { ms, rf } from '../../constants/responsive';
+import { COLORS, FONTS, FONT_SIZE, SPACING } from '../../constants/theme';
+
+const ICON_CIRCLE = ms(104);
 
 export const styles = StyleSheet.create({
-  backdrop: {
+  // Fills the whole screen; top/bottom padding (safe area) is added in the component.
+  root: {
     flex: 1,
-    backgroundColor: 'rgba(17, 19, 22, 0.45)',
-    justifyContent: 'center',
-    padding: SPACING['2xl'],
+    backgroundColor: COLORS.bg,
+    paddingHorizontal: SPACING['2xl'],
   },
-  card: {
-    backgroundColor: COLORS.card,
-    borderRadius: BORDER_RADIUS['2xl'],
-    padding: SPACING['2xl'],
+  // Takes all space above the buttons and centres the icon + text in it.
+  content: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: SPACING.md,
-    ...shadowCard,
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
+  },
+  iconCircle: {
+    width: ICON_CIRCLE,
+    height: ICON_CIRCLE,
+    borderRadius: ICON_CIRCLE / 2,
+    backgroundColor: COLORS.secondary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: SPACING.md,
+  },
+  iconCircleDestructive: {
+    backgroundColor: COLORS.destructiveSoft,
   },
   title: {
-    fontSize: FONT_SIZE.lg,
-    fontFamily: FONTS.semiBold,
+    fontSize: FONT_SIZE.xl,
+    lineHeight: rf(32),
+    fontFamily: FONTS.bold,
+    textAlign: 'center',
   },
   message: {
-    fontSize: FONT_SIZE.sm,
+    fontSize: FONT_SIZE.md,
+    lineHeight: rf(24),
     color: COLORS.textMuted,
-    lineHeight: 22,
+    textAlign: 'center',
   },
   actions: {
-    flexDirection: 'row',
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
     gap: SPACING.md,
-    marginTop: SPACING.md,
   },
   action: {
-    flex: 1,
-    paddingHorizontal: SPACING.md,
+    alignSelf: 'stretch',
   },
 });

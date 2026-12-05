@@ -1,3 +1,5 @@
+import { ms, rf } from './responsive';
+
 /**
  * RoadLynk design tokens — same values as the web apps
  * (roadlynk-geo-matrix-client-pwa / roadlynk-user-app `globals.css`),
@@ -21,6 +23,9 @@ export const COLORS = {
   accent: '#E30215', // --accent: RoadLynk red (logo "Lynk", eyebrows, focus ring)
   accentSoft: 'rgba(227, 2, 21, 0.10)', // accent/10: icon chips, active backgrounds
   accentRing: 'rgba(227, 2, 21, 0.20)', // accent/20: focus ring
+  accentZone: 'rgba(227, 2, 21, 0.14)', // map: dealer zone fill
+  route: '#16A34A', // map: approved route (green-600)
+  routeEdge: '#166534', // map: approved route outline (green-800)
   textOnAccent: '#FCFCFC', // --accent-foreground
 
   // Borders
@@ -34,9 +39,12 @@ export const COLORS = {
   success: '#059669', // emerald-600
   successSoft: '#ECFDF5', // emerald-50
   warning: '#D97706',
+  warningSoft: '#FFFBEB', // amber-50
   info: '#2563EB',
 
   white: '#FFFFFF',
+  tabBar: '#1E293B', // bottom tab bar: slate navy
+  tabInactive: '#CBD5E1', // inactive tab icon/label on the navy bar
 } as const;
 
 /** --gradient-accent: the red fill used for primary actions and the active nav item. */
@@ -46,16 +54,17 @@ export const ACCENT_GRADIENT = {
   end: { x: 1, y: 1 }, // 135deg
 };
 
+/** Spacing scales with screen width (see ms in responsive.ts), so layouts keep their proportions on every phone. */
 export const SPACING = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  '2xl': 24,
-  '3xl': 32,
-  '4xl': 40,
-  '5xl': 48,
+  xs: ms(4),
+  sm: ms(8),
+  md: ms(12),
+  lg: ms(16),
+  xl: ms(20),
+  '2xl': ms(24),
+  '3xl': ms(32),
+  '4xl': ms(40),
+  '5xl': ms(48),
 } as const;
 
 /** --radius is 0.875rem (14px); the other steps follow the web Tailwind config. */
@@ -68,24 +77,46 @@ export const BORDER_RADIUS = {
   full: 999,
 } as const;
 
+/** Corner radius for every button: rectangles, not circles or pills. */
+export const BUTTON_RADIUS = 4;
+
+/** Font sizes scale moderately with screen width. */
 export const FONT_SIZE = {
-  eyebrow: 11,
-  xs: 12,
-  sm: 14,
-  md: 16,
-  lg: 20,
-  xl: 24,
-  '2xl': 30,
+  eyebrow: rf(11),
+  xs: rf(12),
+  sm: rf(14),
+  md: rf(16),
+  lg: rf(20),
+  xl: rf(24),
+  '2xl': rf(30),
+  '3xl': rf(36),
 } as const;
 
-/** Android's native sans-serif keeps UI text familiar and uses system Tamil glyph fallback. */
+/** Size of round icon buttons (map controls, refresh). */
+export const ICON_BUTTON = ms(46);
+
+/**
+ * Roboto (the font of YouTube's app UI), bundled so text looks the same on every phone,
+ * including brands that replace the system font. Loaded in App.tsx; names match those keys.
+ * Tamil characters use Noto Sans Tamil at the matching weight (TAMIL_FONTS, applied by GlobalText).
+ */
 export const FONTS = {
-  regular: 'sans-serif',
-  medium: 'sans-serif-medium',
-  semiBold: 'sans-serif-medium',
-  bold: 'sans-serif-black',
-  tamil: 'Noto Sans Tamil',
+  regular: 'Roboto-Regular',
+  medium: 'Roboto-Medium',
+  semiBold: 'Roboto-SemiBold',
+  bold: 'Roboto-Bold',
 } as const;
+
+/** Noto Sans Tamil family for each Roboto family, so Tamil and English text have the same weight. */
+export const TAMIL_FONTS = {
+  [FONTS.regular]: 'NotoSansTamil-Regular',
+  [FONTS.medium]: 'NotoSansTamil-Medium',
+  [FONTS.semiBold]: 'NotoSansTamil-SemiBold',
+  [FONTS.bold]: 'NotoSansTamil-Bold',
+} as const;
+
+/** Upper limit for Android's system font-size setting, so very large settings can't break layouts. */
+export const MAX_FONT_SCALE = 1.3;
 
 // Shadow colour is the web's oklch(0.2 0.02 260).
 const SHADOW_COLOR = '#11161F';

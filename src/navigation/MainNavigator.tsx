@@ -2,10 +2,8 @@ import React from 'react';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Ionicons } from '@expo/vector-icons';
 
 import { COLORS } from '../constants/theme';
-import { styles } from '../styles/navigation';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { usePushNotifications } from '../hooks/usePushNotifications';
@@ -14,6 +12,7 @@ import { SplashScreen } from '../components/screens/auth/SplashScreen';
 import { HomeScreen } from '../components/screens/main/HomeScreen';
 import { ProfileScreen } from '../components/screens/main/ProfileScreen';
 import { BagCountScreen } from '../components/screens/trip/BagCountScreen';
+import { TabBar } from '../components/modules/TabBar';
 
 // Add a screen: create it under components/screens/<group>/, register its
 // params here, then add a <Screen> to the matching navigator below.
@@ -44,10 +43,6 @@ const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const MainTab = createBottomTabNavigator<MainTabParamList>();
 
 
-const TAB_ICONS: Record<keyof MainTabParamList, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }> = {
-  Home: { active: 'home', inactive: 'home-outline' },
-  Profile: { active: 'person', inactive: 'person-outline' },
-};
 
 const AuthNavigator = () => (
   <AuthStack.Navigator screenOptions={{ headerShown: false }}>
@@ -56,24 +51,14 @@ const AuthNavigator = () => (
 );
 
 const MainTabNavigator = () => {
-  const { t } = useLanguage();
   // Push registration and bag-count prompts run only while a driver is logged in.
   usePushNotifications();
 
   return (
     <MainTab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarShowLabel: false,
-        tabBarAccessibilityLabel: t(route.name === 'Home' ? 'tabs.home' : 'tabs.profile'),
-        tabBarActiveTintColor: COLORS.accent,
-        tabBarInactiveTintColor: COLORS.textMuted,
-        tabBarStyle: styles.tabBar,
-        tabBarIcon: ({ focused, color, size }) => {
-          const icons = TAB_ICONS[route.name];
-          return <Ionicons name={focused ? icons.active : icons.inactive} size={size} color={color} />;
-        },
-      })}>
+      tabBar={(props) => <TabBar {...props} />}
+      screenOptions={{ headerShown: false }}
+    >
       <MainTab.Screen name="Home" component={HomeScreen} />
       <MainTab.Screen name="Profile" component={ProfileScreen} />
     </MainTab.Navigator>

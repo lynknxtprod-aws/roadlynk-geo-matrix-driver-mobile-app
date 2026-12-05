@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
+import { ms } from "../../../constants/responsive";
 import { COLORS } from "../../../constants/theme";
 import { useAlarm } from "../../../context/AlarmContext";
 import { useLanguage } from "../../../context/LanguageContext";
@@ -130,8 +131,8 @@ export const BagCountScreen = ({ navigation, route }: Props) => {
             <View style={styles.iconChip}>
               <Ionicons
                 name="cube-outline"
-                size={22}
-                color={COLORS.textMuted}
+                size={ms(36)}
+                color={COLORS.accent}
               />
             </View>
             <View style={styles.introText}>

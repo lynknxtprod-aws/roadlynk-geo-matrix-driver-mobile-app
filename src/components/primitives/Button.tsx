@@ -3,7 +3,6 @@ import { ActivityIndicator, Pressable, StyleProp, ViewStyle } from 'react-native
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { ACCENT_GRADIENT, COLORS } from '../../constants/theme';
-import { useLanguage } from '../../context/LanguageContext';
 import { styles } from '../../styles/primitives/Button';
 import { GlobalText } from '../GlobalText';
 
@@ -33,7 +32,6 @@ export const Button = ({
   disabled = false,
   style,
 }: ButtonProps) => {
-  const { language } = useLanguage();
   const isDisabled = disabled || loading;
   const lightText = LIGHT_TEXT.includes(variant);
 
@@ -67,7 +65,6 @@ export const Button = ({
             styles.title,
             !lightText && styles.titleDark,
             variant === 'ghost' && styles.titleGhost,
-            language === 'ta' && styles.titleTamil,
           ]}>
           {title}
         </GlobalText>

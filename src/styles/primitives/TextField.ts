@@ -7,6 +7,7 @@ import {
   FONT_SIZE,
   SPACING,
 } from "../../constants/theme";
+import { ms } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
   container: {
@@ -16,9 +17,6 @@ export const styles = StyleSheet.create({
     fontSize: FONT_SIZE.sm,
     fontFamily: FONTS.medium,
     color: COLORS.text,
-  },
-  tamilLabel: {
-    fontSize: 10,
   },
   // Outer wrapper draws the accent/20 focus ring, like the web `focus:ring-2`.
   ring: {
@@ -33,7 +31,7 @@ export const styles = StyleSheet.create({
   inputRow: {
     flexDirection: "row",
     alignItems: "center",
-    height: 50,
+    height: ms(50),
     borderWidth: 1,
     borderColor: COLORS.input,
     borderRadius: BORDER_RADIUS.md,
@@ -48,8 +46,8 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.destructive,
   },
   inputRowFilled: {
-    height: 56,
-    borderRadius: 14,
+    height: ms(56),
+    borderRadius: ms(14),
     borderColor: COLORS.secondary,
     backgroundColor: COLORS.secondary,
   },
@@ -62,11 +60,6 @@ export const styles = StyleSheet.create({
     fontSize: FONT_SIZE.md,
     fontFamily: FONTS.regular,
     color: COLORS.text,
-  },
-  tamilInput: {
-    fontSize: 15,
-    fontFamily: FONTS.tamil,
-    fontWeight: "400",
   },
   prefix: {
     fontSize: FONT_SIZE.md,

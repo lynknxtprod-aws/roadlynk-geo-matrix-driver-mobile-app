@@ -1,18 +1,19 @@
 import { StyleSheet } from 'react-native';
 
-import { BORDER_RADIUS, COLORS, FONTS, FONT_SIZE, shadowAccent, shadowSoft, SPACING } from '../../constants/theme';
+import { COLORS, FONTS, FONT_SIZE, shadowAccent, shadowSoft, SPACING, BUTTON_RADIUS } from '../../constants/theme';
+import { ms } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
   button: {
-    height: 50,
-    borderRadius: BORDER_RADIUS.md,
+    height: ms(50),
+    borderRadius: BUTTON_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING['2xl'],
   },
   gradient: {
     ...StyleSheet.absoluteFill,
-    borderRadius: BORDER_RADIUS.md, // round the fill itself so the iOS shadow isn't clipped
+    borderRadius: BUTTON_RADIUS, // round the fill itself so the iOS shadow isn't clipped
   },
   primary: {
     backgroundColor: COLORS.accent, // fallback under the gradient
@@ -47,9 +48,6 @@ export const styles = StyleSheet.create({
     color: COLORS.textOnAccent,
     fontSize: FONT_SIZE.md,
     fontFamily: FONTS.semiBold,
-  },
-  titleTamil: {
-    fontSize: 14,
   },
   titleDark: {
     color: COLORS.text,

@@ -5,9 +5,12 @@ import {
   COLORS,
   FONTS,
   FONT_SIZE,
+  ICON_BUTTON,
   shadowCard,
   SPACING,
+  BUTTON_RADIUS,
 } from "../../constants/theme";
+import { ms, rf } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
   root: {
@@ -26,14 +29,14 @@ export const styles = StyleSheet.create({
   },
   emptyState: {
     flex: 1,
-    minHeight: 280,
+    minHeight: ms(280),
     alignItems: "center",
     justifyContent: "center",
     gap: SPACING.md,
   },
   emptyIcon: {
-    width: 44,
-    height: 44,
+    width: ms(44),
+    height: ms(44),
     borderRadius: BORDER_RADIUS.full,
     backgroundColor: COLORS.secondary,
     alignItems: "center",
@@ -57,13 +60,13 @@ export const styles = StyleSheet.create({
     position: "absolute",
     top: SPACING.md,
     left: SPACING.md,
-    right: SPACING.md,
+    right: ICON_BUTTON + SPACING.md * 2, // keep clear of the map's locate button
     gap: SPACING.sm,
   },
   mapToolbar: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    alignSelf: "flex-start",
   },
   dcBadge: {
     maxWidth: "78%",
@@ -83,17 +86,6 @@ export const styles = StyleSheet.create({
   dcNumber: {
     fontSize: FONT_SIZE.md,
     fontFamily: FONTS.semiBold,
-  },
-  refreshButton: {
-    width: 44,
-    height: 44,
-    borderRadius: BORDER_RADIUS.full,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.card,
-    alignItems: "center",
-    justifyContent: "center",
-    ...shadowCard,
   },
   connectionStatus: {
     alignSelf: "flex-start",
@@ -115,8 +107,8 @@ export const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   bagIcon: {
-    width: 44,
-    height: 44,
+    width: ms(44),
+    height: ms(44),
     borderRadius: BORDER_RADIUS.md,
     backgroundColor: COLORS.accentSoft,
     alignItems: "center",
@@ -132,41 +124,161 @@ export const styles = StyleSheet.create({
   },
   bagSubtitle: {
     fontSize: FONT_SIZE.xs,
-    lineHeight: 16,
+    lineHeight: rf(16),
     color: COLORS.textMuted,
   },
+  // Bottom trip summary (white sheet, sits just above the dark tab bar).
   routeSummary: {
+    backgroundColor: COLORS.card,
+    borderTopLeftRadius: BORDER_RADIUS["2xl"],
+    borderTopRightRadius: BORDER_RADIUS["2xl"],
+    marginTop: -BORDER_RADIUS["2xl"], // overlap the map so the rounded corners sit on it
+    overflow: "hidden",
+    ...shadowCard,
+  },
+  summaryBar: {
+    paddingHorizontal: SPACING.xl,
+    paddingTop: SPACING.sm,
+    paddingBottom: SPACING.md,
+    gap: SPACING.sm,
+  },
+  summaryBarPressed: {
+    opacity: 0.7,
+  },
+  handle: {
+    alignSelf: "center",
+    width: ms(44),
+    height: ms(5),
+    borderRadius: ms(3),
+    backgroundColor: COLORS.input,
+  },
+  summaryRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: SPACING.md,
+  },
+  // Lorry icon + distance, on the left.
+  distanceBlock: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.sm,
+  },
+  routeDistanceNumber: {
+    fontSize: FONT_SIZE.xl,
+    fontFamily: FONTS.bold,
+    color: COLORS.text,
+    marginLeft: SPACING.xs,
+  },
+  routeDistanceUnit: {
+    fontSize: FONT_SIZE.md,
+    color: COLORS.textMuted,
+  },
+  toggle: {
+    width: ms(38),
+    height: ms(38),
+    borderRadius: BUTTON_RADIUS,
+    backgroundColor: COLORS.secondary,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  // Opened: factory | destination, two halves with a divider.
+  stopsRow: {
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: SPACING.xl,
     paddingVertical: SPACING.lg,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.card,
+    borderTopColor: COLORS.border,
   },
-  routeSummaryPressed: {
-    backgroundColor: COLORS.secondary,
-  },
-  routeStops: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: SPACING.sm,
-  },
-  routeStop: {
+  stopSlot: {
     flex: 1,
     minWidth: 0,
-    gap: SPACING.sm,
-  },
-  destinationStop: {
-    alignItems: "flex-end",
-  },
-  routeStopHeading: {
     flexDirection: "row",
     alignItems: "center",
-    gap: SPACING.xs,
+    gap: SPACING.md,
+  },
+  stopSlotPressed: {
+    opacity: 0.6,
+  },
+  // Full stop name, floating just above the panel over the map.
+  tooltip: {
+    position: "absolute",
+    maxWidth: "70%",
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.tabBar,
+    gap: 2,
+    elevation: 6,
+  },
+  tooltipLeft: {
+    left: SPACING.lg,
+  },
+  tooltipRight: {
+    right: SPACING.lg,
+  },
+  tooltipLabel: {
+    fontSize: FONT_SIZE.xs,
+    color: COLORS.tabInactive,
+  },
+  tooltipText: {
+    fontSize: FONT_SIZE.sm,
+    fontFamily: FONTS.semiBold,
+    lineHeight: rf(19),
+    color: COLORS.white,
+  },
+  // Small rotated square under the bubble, pointing at the tapped half.
+  tooltipArrow: {
+    position: "absolute",
+    bottom: -ms(5),
+    width: ms(10),
+    height: ms(10),
+    backgroundColor: COLORS.tabBar,
+    transform: [{ rotate: "45deg" }],
+  },
+  tooltipArrowLeft: {
+    left: ms(22),
+  },
+  tooltipArrowRight: {
+    right: ms(22),
+  },
+  stopDivider: {
+    width: StyleSheet.hairlineWidth * 2,
+    alignSelf: "stretch",
+    marginHorizontal: SPACING.md,
+    backgroundColor: COLORS.border,
+  },
+  stopText: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
   stopIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: BORDER_RADIUS.full,
+    width: ms(42),
+    height: ms(42),
+    borderRadius: BORDER_RADIUS.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  // Opened, only when the truck has left the approved route at some point.
+  deviationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.md,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: COLORS.border,
+    backgroundColor: COLORS.warningSoft,
+  },
+  deviationIcon: {
+    width: ms(42),
+    height: ms(42),
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.card,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -185,29 +297,30 @@ export const styles = StyleSheet.create({
     fontFamily: FONTS.semiBold,
     color: COLORS.text,
   },
-  routeDistance: {
+  // Header actions (bell, refresh).
+  headerButton: {
+    width: ms(42),
+    height: ms(42),
+    borderRadius: BUTTON_RADIUS,
     alignItems: "center",
     justifyContent: "center",
-    minWidth: 88,
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.xs,
-    borderRadius: BORDER_RADIUS.lg,
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
-  routeDistanceValue: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: 2,
+  headerButtonPressed: {
+    backgroundColor: COLORS.secondary,
   },
-  routeDistanceNumber: {
-    fontSize: FONT_SIZE.lg,
-    fontFamily: FONTS.bold,
-    color: COLORS.textOnPrimary,
-  },
-  routeDistanceUnit: {
-    fontSize: FONT_SIZE.xs,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.textOnPrimary,
+  alertDot: {
+    position: "absolute",
+    top: ms(9),
+    right: ms(10),
+    width: ms(9),
+    height: ms(9),
+    borderRadius: ms(5),
+    backgroundColor: COLORS.accent,
+    borderWidth: 1.5,
+    borderColor: COLORS.card,
   },
   errorBanner: {
     flexDirection: "row",

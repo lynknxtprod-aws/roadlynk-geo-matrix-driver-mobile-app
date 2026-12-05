@@ -1,6 +1,7 @@
 import { StyleSheet } from "react-native";
 
-import { BORDER_RADIUS, COLORS, FONTS, FONT_SIZE, SPACING } from "../../constants/theme";
+import { COLORS, FONTS, FONT_SIZE, SPACING, BUTTON_RADIUS } from "../../constants/theme";
+import { ms } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
   container: {
@@ -8,18 +9,18 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     padding: 3,
     gap: 2,
-    borderRadius: BORDER_RADIUS.full,
+    borderRadius: BUTTON_RADIUS,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.secondary,
   },
   option: {
-    minHeight: 34,
-    minWidth: 44,
+    minHeight: ms(34),
+    minWidth: ms(44),
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: SPACING.sm,
-    borderRadius: BORDER_RADIUS.full,
+    borderRadius: BUTTON_RADIUS - 1,
   },
   selectedOption: {
     backgroundColor: COLORS.primary,
@@ -28,11 +29,6 @@ export const styles = StyleSheet.create({
     color: COLORS.textMuted,
     fontSize: FONT_SIZE.xs,
     fontFamily: FONTS.medium,
-  },
-  tamilLabel: {
-    fontSize: 11,
-    fontFamily: FONTS.tamil,
-    fontWeight: '500',
   },
   selectedLabel: {
     color: COLORS.textOnPrimary,

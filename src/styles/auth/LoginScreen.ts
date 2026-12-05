@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-import { COLORS, FONT_SIZE, SPACING } from '../../constants/theme';
+import { COLORS, FONT_SIZE, SPACING, BUTTON_RADIUS } from '../../constants/theme';
 import { LOGO_ASPECT } from '../../constants/images';
-import { rw } from '../../constants/responsive';
+import { ms, rw } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -29,7 +29,7 @@ export const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   brandAccent: {
-    width: 28,
+    width: ms(28),
     height: 3,
     borderRadius: 999,
     backgroundColor: COLORS.accent,
@@ -42,8 +42,8 @@ export const styles = StyleSheet.create({
     color: COLORS.destructive,
   },
   submit: {
-    height: 52,
-    borderRadius: 14,
+    height: ms(52),
+    borderRadius: BUTTON_RADIUS,
     marginTop: SPACING.xs,
   },
 });

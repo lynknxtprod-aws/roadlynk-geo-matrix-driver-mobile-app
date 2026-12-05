@@ -2,7 +2,7 @@ import React, { Ref, useState } from 'react';
 import { Pressable, TextInput, TextInputInstance, TextInputProps, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { COLORS, SPACING } from '../../constants/theme';
+import { COLORS, SPACING, MAX_FONT_SCALE } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
 import { localizeKnownText } from '../../i18n/translations';
 import { styles } from '../../styles/primitives/TextField';
@@ -35,7 +35,7 @@ export const TextField = ({
 
   return (
     <View style={styles.container}>
-      <GlobalText style={[styles.label, language === 'ta' && styles.tamilLabel]}>{label}</GlobalText>
+      <GlobalText style={styles.label}>{label}</GlobalText>
       <View style={[styles.ring, isFocused && !error && styles.ringFocused]}>
       <View
         style={[
@@ -55,7 +55,8 @@ export const TextField = ({
           accessibilityLabel={label}
           placeholderTextColor={COLORS.textMuted}
           secureTextEntry={isPassword && isHidden}
-          style={[styles.input, language === 'ta' && styles.tamilInput, style]}
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          style={[styles.input, style]}
           {...inputProps}
           onFocus={(e) => {
             setIsFocused(true);

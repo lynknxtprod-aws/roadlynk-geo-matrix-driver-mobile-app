@@ -1,217 +1,303 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { WebView, WebViewMessageEvent } from 'react-native-webview';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Constants from 'expo-constants';
+import { Ionicons } from '@expo/vector-icons';
+import { ActivityIndicator, Pressable, StyleProp, View, ViewStyle } from 'react-native';
+import MapView, { Circle, Marker, Polyline, PROVIDER_GOOGLE, type LatLng as MapLatLng } from 'react-native-maps';
+import Svg, { Path } from 'react-native-svg';
 
-import { LEAFLET_CSS, LEAFLET_JS } from '../../constants/leafletBundle.generated';
-import { COLORS } from '../../constants/theme';
+import { COLORS, ICON_BUTTON, SPACING } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
-import type { DriverTrip } from '../../services/trips';
+import type { DriverTrip, LatLng } from '../../services/trips';
 import { styles } from '../../styles/modules/TripMap';
 import { GlobalText } from '../GlobalText';
 
 type TripMapData = Pick<DriverTrip, 'factory' | 'dealer' | 'route' | 'position'>;
-type MapData = TripMapData & {
-  labels: { youAreHere: string };
+
+/** Set by app.config.js from GOOGLE_MAPS_API_KEY. Without a key the native Maps SDK crashes on open. */
+const MAPS_CONFIGURED = Constants.expoConfig?.extra?.googleMapsConfigured === true;
+
+/** Whole of India, shown until the trip is framed. */
+const INITIAL_REGION = { latitude: 20.59, longitude: 78.96, latitudeDelta: 25, longitudeDelta: 25 };
+const FIT_PADDING = { top: 32, right: 32, bottom: 32, left: 32 };
+/** A jump longer than this (new trip / restart) starts a fresh trail. */
+const TRAIL_RESET_METERS = 30000;
+/** If tiles haven't rendered this long after the map is ready, assume there's no network. */
+const TILES_TIMEOUT_MS = 10000;
+/** Zoom used when centering on the truck (street level). */
+const FOLLOW_ZOOM = 16;
+const CAMERA_MS = 500;
+
+const toMap = (p: LatLng): MapLatLng => ({ latitude: p.lat, longitude: p.lng });
+const isValid = (p: LatLng | null | undefined): p is LatLng =>
+  !!p && Number.isFinite(p.lat) && Number.isFinite(p.lng);
+
+const distanceMeters = (a: MapLatLng, b: MapLatLng) => {
+  const rad = Math.PI / 180;
+  const dLat = (b.latitude - a.latitude) * rad;
+  const dLng = (b.longitude - a.longitude) * rad;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(h));
 };
 
 /**
- * Map tiles: the same free OpenStreetMap tiles as the web driver page (driver.html).
- * OSM's free servers are for light use only. To switch to a keyed provider
- * (MapTiler, Stadia…), set EXPO_PUBLIC_MAP_TILE_URL / EXPO_PUBLIC_MAP_TILE_ATTRIBUTION in .env.local.
+ * Custom-view markers must redraw once after mount to show on Android, then stop
+ * tracking view changes so the map doesn't re-render them on every frame.
  */
-const TILE_URL = process.env.EXPO_PUBLIC_MAP_TILE_URL || 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-const TILE_ATTRIBUTION = process.env.EXPO_PUBLIC_MAP_TILE_ATTRIBUTION || '&copy; OpenStreetMap';
+const useTrackOnce = () => {
+  const [tracks, setTracks] = useState(true);
+  useEffect(() => {
+    const id = setTimeout(() => setTracks(false), 500);
+    return () => clearTimeout(id);
+  }, []);
+  return tracks;
+};
 
-// Leaflet is inlined from node_modules (see scripts/generate-leaflet-bundle.js),
-// so only the tiles need the network.
-const MAP_HTML = `<!doctype html>
-<html><head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<script>
-  // Forward page errors to React Native so they show in the app logs.
-  window.onerror = function (msg, src, line) {
-    window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'error', message: String(msg) + ' @' + line }));
-  };
-</script>
-<style>${LEAFLET_CSS}</style>
-<script>${LEAFLET_JS}</script>
-<style>
-  html, body, #map { height: 100%; margin: 0; background: ${COLORS.muted}; }
-  .pin { width: 16px; height: 16px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
-  .truck { width: 28px; height: 28px; border-radius: 50%; background: ${COLORS.info}; border: 3px solid #fff;
-           box-shadow: 0 0 0 6px rgba(37,99,235,.25), 0 2px 6px rgba(0,0,0,.35);
-           display: flex; align-items: center; justify-content: center; transition: transform .6s ease; }
-  .truck svg { width: 16px; height: 16px; }
-</style>
-</head><body>
-<div id="map"></div>
-<script>
-  var post = function (m) { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify(m)); };
-  if (!window.L) { post({ type: 'error', message: 'Map library failed to load' }); }
-  else {
-    var map = L.map('map', { zoomControl: false, attributionControl: true }).setView([20.59, 78.96], 5);
-    var tileErrors = 0;
-    var tiles = L.tileLayer('${TILE_URL}', { maxZoom: 19, attribution: '${TILE_ATTRIBUTION}' })
-      .on('tileerror', function () { if (++tileErrors === 5) post({ type: 'tiles-error' }); })
-      .on('tileload', function () { if (tileErrors) post({ type: 'tiles-ok' }); tileErrors = 0; })
-      .addTo(map);
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+const StopPin = ({ coordinate, color, title }: { coordinate: MapLatLng; color: string; title?: string }) => {
+  const tracks = useTrackOnce();
+  return (
+    <Marker coordinate={coordinate} title={title} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={tracks}>
+      <View style={[styles.pin, { backgroundColor: color }]} />
+    </Marker>
+  );
+};
 
-    var pin = function (color) {
-      return L.divIcon({ className: '', html: '<div class="pin" style="background:' + color + '"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
-    };
-    // Arrow points north at 0deg and is rotated to the truck's heading.
-    var truckIcon = function (heading) {
-      var rot = typeof heading === 'number' ? 'transform: rotate(' + heading + 'deg)' : '';
-      return L.divIcon({
-        className: '',
-        html: '<div class="truck" style="' + rot + '"><svg viewBox="0 0 24 24"><path d="M12 2l7 18-7-4-7 4z" fill="#fff"/></svg></div>',
-        iconSize: [34, 34], iconAnchor: [17, 17],
-      });
-    };
-    var layers = { route: null, start: null, end: null, truck: null, trail: null, dealerZone: null };
-    var trail = [];
-    var fitted = false;
+/** Arrow points north and is turned to the truck's heading by the marker itself. */
+const TruckMarker = ({ coordinate, heading, title }: { coordinate: MapLatLng; heading?: number; title: string }) => {
+  const tracks = useTrackOnce();
+  return (
+    <Marker
+      coordinate={coordinate}
+      title={title}
+      anchor={{ x: 0.5, y: 0.5 }}
+      flat
+      rotation={typeof heading === 'number' ? heading : 0}
+      zIndex={1000}
+      tracksViewChanges={tracks}
+    >
+      <View style={styles.truckHalo}>
+        <View style={styles.truck}>
+          <Svg width={16} height={16} viewBox="0 0 24 24">
+            <Path d="M12 2l7 18-7-4-7 4z" fill={COLORS.white} />
+          </Svg>
+        </View>
+      </View>
+    </Marker>
+  );
+};
 
-    var setMarker = function (key, loc, icon, label) {
-      if (!loc) { if (layers[key]) { map.removeLayer(layers[key]); layers[key] = null; } return; }
-      if (layers[key]) layers[key].setLatLng([loc.lat, loc.lng]);
-      else layers[key] = L.marker([loc.lat, loc.lng], { icon: icon }).addTo(map);
-      if (label) layers[key].bindPopup(label);
-    };
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+const ICON_SIZE = Math.round(ICON_BUTTON * 0.46);
 
-    window.updateTrip = function (d) {
-      // Leaflet never retries failed tiles; retry on each update so the map recovers when the network does.
-      if (tileErrors) { tileErrors = 0; tiles.redraw(); }
+/** A round icon button floating on the map. */
+const MapControl = ({
+  icon,
+  label,
+  onPress,
+  style,
+  color = COLORS.text,
+  disabled = false,
+  selected,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  style: StyleProp<ViewStyle>;
+  color?: string;
+  disabled?: boolean;
+  selected?: boolean;
+}) => (
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    accessibilityState={{ disabled, selected }}
+    disabled={disabled}
+    onPress={onPress}
+    hitSlop={4}
+    style={({ pressed }) => [style, pressed && styles.controlPressed, disabled && styles.controlDisabled]}
+  >
+    <Ionicons name={icon} size={ICON_SIZE} color={color} />
+  </Pressable>
+);
 
-      var line = (d.route || []).map(function (c) { return [c[1], c[0]]; }); // [lng,lat] -> [lat,lng]
-      if (layers.route) map.removeLayer(layers.route);
-      layers.route = line.length ? L.polyline(line, { color: '${COLORS.accent}', weight: 5, opacity: 0.85 }).addTo(map) : null;
-
-      setMarker('start', d.factory && d.factory.location, pin('${COLORS.success}'), d.factory && d.factory.name);
-      setMarker('end', d.dealer && d.dealer.location, pin('${COLORS.accent}'), d.dealer && d.dealer.name);
-      var dealerLocation = d.dealer && d.dealer.location;
-      var zoneRadius = Number(d.dealer && d.dealer.zoneRadiusMeters);
-      if (dealerLocation && Number.isFinite(dealerLocation.lat) && Number.isFinite(dealerLocation.lng) && zoneRadius > 0) {
-        var dealerPoint = [dealerLocation.lat, dealerLocation.lng];
-        if (layers.dealerZone) {
-          layers.dealerZone.setLatLng(dealerPoint);
-          layers.dealerZone.setRadius(zoneRadius);
-        } else {
-          layers.dealerZone = L.circle(dealerPoint, {
-            radius: zoneRadius,
-            color: '${COLORS.accent}',
-            weight: 3,
-            dashArray: '5 5',
-            fillColor: '${COLORS.accent}',
-            fillOpacity: 0.14,
-          }).addTo(map);
-        }
-      } else if (layers.dealerZone) {
-        map.removeLayer(layers.dealerZone);
-        layers.dealerZone = null;
-      }
-      setMarker('truck', d.position, truckIcon(), d.labels.youAreHere);
-      if (d.position) {
-        layers.truck.setIcon(truckIcon(d.position.heading));
-        layers.truck.setZIndexOffset(1000);
-
-        // Trail of positions already driven. Reset if the truck jumps far (new trip / restart).
-        var here = L.latLng(d.position.lat, d.position.lng);
-        var last = trail[trail.length - 1];
-        if (last && map.distance(last, here) > 30000) trail = [];
-        if (!last || !last.equals(here)) trail.push(here);
-        if (layers.trail) layers.trail.setLatLngs(trail);
-        else layers.trail = L.polyline(trail, { color: '${COLORS.info}', weight: 6, opacity: 0.9 }).addTo(map);
-      }
-
-      // Frame the whole trip once; afterwards leave the driver's pan/zoom alone.
-      // Wait until the WebView has been laid out; fitting a 0x0 map zooms all the way in.
-      map.invalidateSize();
-      var size = map.getSize();
-      if (!fitted && size.x > 0 && size.y > 0) {
-        var pts = line.slice();
-        ['start', 'end', 'truck'].forEach(function (k) { if (layers[k]) pts.push(layers[k].getLatLng()); });
-        if (layers.dealerZone) {
-          var zoneBounds = layers.dealerZone.getBounds();
-          pts.push(zoneBounds.getNorthWest(), zoneBounds.getSouthEast());
-        }
-        if (pts.length) { map.fitBounds(L.latLngBounds(pts), { padding: [32, 32], maxZoom: 15 }); fitted = true; }
-      }
-    };
-    var lastData = null;
-    var origUpdate = window.updateTrip;
-    window.updateTrip = function (d) { lastData = d; origUpdate(d); };
-    // If the first update arrived before layout, frame the trip once the size is known.
-    window.addEventListener('resize', function () { if (!fitted && lastData) window.updateTrip(lastData); });
-    post({ type: 'ready' });
-  }
-</script>
-</body></html>`;
-
-/** Leaflet map (in a WebView) showing the trip route, start/end stops and the truck's live position. */
-export const TripMap = ({ data, fullPage = false }: { data: TripMapData; fullPage?: boolean }) => {
+/** Google map showing the trip route, start/end stops, dealer zone and the truck's live position. */
+export const TripMap = ({
+  data,
+  fullPage = false,
+  bottomInset = 0,
+}: {
+  data: TripMapData;
+  fullPage?: boolean;
+  /** Height of anything overlapping the bottom of the map; the controls, Google logo and framing stay above it. */
+  bottomInset?: number;
+}) => {
   const { t } = useLanguage();
-  const webRef = useRef<WebView<object>>(null);
+  const mapRef = useRef<MapView>(null);
+  const fitted = useRef(false);
+  /** While true the camera stays centred on the truck; any drag by the driver turns it off. */
+  const [following, setFollowing] = useState(false);
   const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [tilesLoaded, setTilesLoaded] = useState(false);
   const [offline, setOffline] = useState(false);
 
-  const push = useCallback((d: TripMapData) => {
-    const localizedData: MapData = {
-      ...d,
-      factory: { ...d.factory, name: d.factory.name || t('trip.factory') },
-      labels: { youAreHere: t('trip.youAreHere') },
-    };
-    webRef.current?.injectJavaScript(`window.updateTrip && window.updateTrip(${JSON.stringify(localizedData)}); true;`);
-  }, [t]);
+  const route = useMemo(() => data.route.map(([lng, lat]) => ({ latitude: lat, longitude: lng })), [data.route]);
+  const factory = isValid(data.factory.location) ? toMap(data.factory.location) : null;
+  const dealer = data.dealer && isValid(data.dealer.location) ? toMap(data.dealer.location) : null;
+  const zoneRadius = Number(data.dealer?.zoneRadiusMeters);
+  const truck = isValid(data.position) ? toMap(data.position) : null;
 
-  // Send every new poll result to the already-loaded map (no reload).
-  useEffect(() => {
-    if (ready) push(data);
-  }, [ready, data, push]);
+  // Trail of positions already driven, extended on each new truck position (adjusted during render, not in an effect).
+  const [trail, setTrail] = useState<{ last: MapLatLng | null; points: MapLatLng[] }>({ last: null, points: [] });
+  if (truck && (trail.last?.latitude !== truck.latitude || trail.last?.longitude !== truck.longitude)) {
+    const jumped = trail.last && distanceMeters(trail.last, truck) > TRAIL_RESET_METERS;
+    setTrail({ last: truck, points: jumped ? [truck] : [...trail.points, truck] });
+  }
 
-  const onMessage = useCallback((e: WebViewMessageEvent) => {
-    try {
-      const msg = JSON.parse(e.nativeEvent.data) as { type: string; message?: string };
-      if (msg.type === 'ready') setReady(true);
-      if (msg.type === 'tiles-error') setOffline(true);
-      if (msg.type === 'tiles-ok') setOffline(false);
-      if (msg.type === 'error') {
-        console.warn('[TripMap]', msg.message);
-        if (!ready) setFailed(true); // a script error before init means no map at all
-      }
-    } catch {
-      // Ignore messages that aren't ours.
+  /** Moves the camera to show the whole trip. Returns false if there's nothing to show yet. */
+  const fitTrip = (animated = false) => {
+    const map = mapRef.current;
+    const points = [...route, ...[factory, dealer, truck].filter((p): p is MapLatLng => !!p)];
+    if (!map || !points.length) return false;
+    if (points.length === 1) {
+      map.animateCamera({ center: points[0], zoom: 15 }, { duration: animated ? CAMERA_MS : 0 });
+    } else {
+      map.fitToCoordinates(points, { edgePadding: FIT_PADDING, animated });
     }
-  }, [ready]);
+    return true;
+  };
+
+  // Frame the whole trip once; afterwards leave the driver's pan/zoom alone.
+  useEffect(() => {
+    if (!ready || fitted.current) return;
+    if (fitTrip()) fitted.current = true;
+  });
+
+  // Follow mode: keep the truck in the centre as new positions arrive.
+  const truckLat = truck?.latitude;
+  const truckLng = truck?.longitude;
+  useEffect(() => {
+    if (!following || truckLat === undefined || truckLng === undefined) return;
+    mapRef.current?.animateCamera({ center: { latitude: truckLat, longitude: truckLng } }, { duration: CAMERA_MS });
+  }, [following, truckLat, truckLng]);
+
+  /** One-off: centre on the truck without following it. */
+  const locate = async () => {
+    const map = mapRef.current;
+    if (!map || !truck) return;
+    setFollowing(false);
+    const camera = await map.getCamera();
+    map.animateCamera(
+      { center: truck, zoom: Math.max(camera.zoom ?? 0, FOLLOW_ZOOM) },
+      { duration: CAMERA_MS },
+    );
+  };
+
+  /** Follow mode: centre on the truck and keep it centred as it moves. */
+  const recenter = async () => {
+    const map = mapRef.current;
+    if (!map || !truck) return;
+    setFollowing(true);
+    const camera = await map.getCamera();
+    map.animateCamera(
+      { center: truck, zoom: Math.max(camera.zoom ?? 0, FOLLOW_ZOOM), heading: 0 },
+      { duration: CAMERA_MS },
+    );
+  };
+
+
+  // Google Maps reports no tile errors; if nothing has rendered a while after the map is ready, show the offline banner.
+  useEffect(() => {
+    if (!ready || tilesLoaded) return;
+    const id = setTimeout(() => setOffline(true), TILES_TIMEOUT_MS);
+    return () => clearTimeout(id);
+  }, [ready, tilesLoaded]);
+
+  const onMapLoaded = useCallback(() => {
+    setTilesLoaded(true);
+    setOffline(false);
+  }, []);
+
+  if (!MAPS_CONFIGURED) {
+    return (
+      <View style={[styles.container, fullPage ? styles.fullPage : styles.card, styles.overlay]}>
+        <GlobalText style={styles.message}>{t('map.notConfigured')}</GlobalText>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, fullPage ? styles.fullPage : styles.card]}>
-      {/* Explicit type arg: the lib types WebView<P = undefined>, which collapses props to never. */}
-      <WebView<object>
-        ref={webRef}
-        originWhitelist={['*']}
-        source={{ html: MAP_HTML }}
-        onMessage={onMessage}
-        onError={() => setFailed(true)}
-        javaScriptEnabled
-        scrollEnabled={false}
-        style={styles.webview}
-      />
-      {!ready && !failed && (
+      <MapView
+        ref={mapRef}
+        provider={PROVIDER_GOOGLE}
+        style={styles.map}
+        initialRegion={INITIAL_REGION}
+        onMapReady={() => setReady(true)}
+        onMapLoaded={onMapLoaded}
+        onPanDrag={() => following && setFollowing(false)}
+        mapPadding={{ top: 0, right: 0, bottom: bottomInset, left: 0 }}
+        zoomControlEnabled={false}
+        toolbarEnabled={false}
+        showsCompass={false}
+        pitchEnabled={false}
+      >
+        {/* Approved route: green line over a darker edge, so it stands out from Google's own roads. */}
+        {route.length > 1 && (
+          <Polyline coordinates={route} strokeColor={COLORS.routeEdge} strokeWidth={9} lineCap="round" lineJoin="round" zIndex={1} />
+        )}
+        {route.length > 1 && (
+          <Polyline coordinates={route} strokeColor={COLORS.route} strokeWidth={6} lineCap="round" lineJoin="round" zIndex={2} />
+        )}
+        {/* Where the truck has actually driven: blue, on top of the route. */}
+        {trail.points.length > 1 && (
+          <Polyline coordinates={trail.points} strokeColor={COLORS.info} strokeWidth={5} lineCap="round" lineJoin="round" zIndex={3} />
+        )}
+        {dealer && zoneRadius > 0 && (
+          <Circle
+            center={dealer}
+            radius={zoneRadius}
+            strokeColor={COLORS.accent}
+            strokeWidth={3}
+            fillColor={COLORS.accentZone}
+            zIndex={0}
+          />
+        )}
+        {factory && (
+          <StopPin coordinate={factory} color={COLORS.success} title={data.factory.name || t('trip.factory')} />
+        )}
+        {dealer && <StopPin coordinate={dealer} color={COLORS.accent} title={data.dealer?.name ?? undefined} />}
+        {truck && <TruckMarker coordinate={truck} heading={data.position?.heading} title={t('trip.youAreHere')} />}
+      </MapView>
+      {ready && (
+        <MapControl
+          icon="locate"
+          label={t('map.locate')}
+          onPress={() => void locate()}
+          style={[styles.roundButton, styles.locateButton]}
+          disabled={!truck}
+        />
+      )}
+      {ready && (
+        <View style={[styles.controls, { bottom: bottomInset + SPACING.lg }]}>
+          <MapControl
+            icon={following ? 'navigate' : 'navigate-outline'}
+            label={t('map.recenter')}
+            onPress={() => void recenter()}
+            style={[styles.roundButton, following && styles.recenterActive]}
+            color={following ? COLORS.white : COLORS.info}
+            disabled={!truck}
+            selected={following}
+          />
+        </View>
+      )}
+      {!ready && (
         <View style={styles.overlay}>
           <ActivityIndicator color={COLORS.accent} />
         </View>
       )}
-      {failed && (
-        <View style={styles.overlay}>
-          <GlobalText style={styles.message}>{t('map.failed')}</GlobalText>
-        </View>
-      )}
-      {offline && !failed && (
-        <View style={fullPage ? styles.fullPageBanner : styles.banner}>
+      {offline && (
+        <View style={[fullPage ? styles.fullPageBanner : styles.banner, fullPage && { bottom: bottomInset + SPACING.md }]}>
           <GlobalText style={styles.bannerText}>{t('map.tilesOffline')}</GlobalText>
         </View>
       )}

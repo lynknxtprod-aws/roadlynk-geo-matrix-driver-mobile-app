@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { COLORS, EYEBROW } from '../../constants/theme';
 import { LOGO_ASPECT } from '../../constants/images';
-import { rh, rw, SCREEN_HEIGHT } from '../../constants/responsive';
+import { SCREEN_HEIGHT, rf, rh, rw } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
   root: {
@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
   },
   tagline: {
     ...EYEBROW,
-    fontSize: 13,
+    fontSize: rf(13),
     marginTop: rh(14),
   },
   loader: {
