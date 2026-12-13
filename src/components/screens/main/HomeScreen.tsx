@@ -10,6 +10,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import {
   NavigationProp,
   useFocusEffect,
@@ -19,7 +20,6 @@ import {
 import { BORDER_RADIUS, COLORS, SPACING } from "../../../constants/theme";
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
-import { useToast } from "../../../context/ToastContext";
 import { useCurrentTrip } from "../../../hooks/useCurrentTrip";
 import { localizeKnownText } from "../../../i18n/translations";
 import type { RootStackParamList } from "../../../navigation/MainNavigator";
@@ -42,6 +42,10 @@ const formatDateTime = (iso: string | null | undefined, language: string) => {
     minute: "2-digit",
   });
 };
+
+/** A vertical swipe on the trip panel past this distance (dp) or speed (dp/s) opens / closes it. */
+const SWIPE_DISTANCE = 24;
+const SWIPE_VELOCITY = 500;
 
 /** How long the full-name tooltip stays up. */
 const TOOLTIP_MS = 4000;
@@ -92,8 +96,6 @@ export const HomeScreen = () => {
     connectionStatus,
   } = useCurrentTrip(session?.driver.companyId);
   const displayedError = error ? localizeKnownText(error, language) : null;
-  const { showToast } = useToast();
-  const bagCountDue = !!trip?.trip.bagCountPending;
   // Bottom trip summary starts collapsed: only the distance shows.
   const [detailsOpen, setDetailsOpen] = useState(false);
   // Full factory/dealer name in a tooltip above the panel (the row shows one line with "…").
@@ -101,6 +103,26 @@ export const HomeScreen = () => {
   const [summaryHeight, setSummaryHeight] = useState(0);
   const toggleTooltip = (which: "factory" | "dealer") =>
     setTooltip((current) => (current === which ? null : which));
+
+  const openDetails = (open: boolean) => {
+    setTooltip(null);
+    setDetailsOpen(open);
+  };
+
+  // Swipe up on the trip panel opens factory | destination, swipe down closes it (no tap toggle).
+  const panelSwipe = usePanGesture({
+    runOnJS: true,
+    activeOffsetY: [-10, 10],
+    failOffsetX: [-24, 24],
+    onDeactivate: (e) => {
+      if (e.canceled) return;
+      if (e.translationY < -SWIPE_DISTANCE || e.velocityY < -SWIPE_VELOCITY) {
+        openDetails(true);
+      } else if (e.translationY > SWIPE_DISTANCE || e.velocityY > SWIPE_VELOCITY) {
+        openDetails(false);
+      }
+    },
+  });
 
   // Leaving the tab (e.g. to Profile) closes the tooltip.
   useFocusEffect(useCallback(() => () => setTooltip(null), []));
@@ -135,48 +157,24 @@ export const HomeScreen = () => {
         logoAccessibilityLabel={t("home.refresh")}
         logoDisabled={isRefreshing}
         right={
-          <>
-            {/* Bell: red dot while a bag count is due; tapping opens the form. */}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("home.notifications")}
-              onPress={() =>
-                bagCountDue
-                  ? openBagCount()
-                  : showToast({ type: "info", message: t("home.noAlerts") })
-              }
-              hitSlop={4}
-              style={({ pressed }) => [
-                styles.headerButton,
-                pressed && styles.headerButtonPressed,
-              ]}
-            >
-              <Ionicons
-                name="notifications-outline"
-                size={22}
-                color={COLORS.text}
-              />
-              {bagCountDue && <View style={styles.alertDot} />}
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("home.refresh")}
-              accessibilityState={{ disabled: isRefreshing, busy: isRefreshing }}
-              disabled={isRefreshing}
-              onPress={() => void refresh()}
-              hitSlop={4}
-              style={({ pressed }) => [
-                styles.headerButton,
-                pressed && styles.headerButtonPressed,
-              ]}
-            >
-              {isRefreshing ? (
-                <ActivityIndicator size="small" color={COLORS.text} />
-              ) : (
-                <Ionicons name="refresh-outline" size={22} color={COLORS.text} />
-              )}
-            </Pressable>
-          </>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("home.refresh")}
+            accessibilityState={{ disabled: isRefreshing, busy: isRefreshing }}
+            disabled={isRefreshing}
+            onPress={() => void refresh()}
+            hitSlop={4}
+            style={({ pressed }) => [
+              styles.headerButton,
+              pressed && styles.headerButtonPressed,
+            ]}
+          >
+            {isRefreshing ? (
+              <ActivityIndicator size="small" color={COLORS.text} />
+            ) : (
+              <Ionicons name="refresh-outline" size={22} color={COLORS.text} />
+            )}
+          </Pressable>
         }
       />
       {isLoading ? (
@@ -246,95 +244,97 @@ export const HomeScreen = () => {
           </View>
 
           {/* Trip summary: distance always shown; the toggle opens factory | destination below it. */}
-          <View
-            style={styles.routeSummary}
-            onLayout={(e) => setSummaryHeight(e.nativeEvent.layout.height)}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t(
-                detailsOpen ? "trip.hideDetails" : "trip.showDetails",
-              )}
-              accessibilityState={{ expanded: detailsOpen }}
-              onPress={() => {
-                setTooltip(null);
-                setDetailsOpen((open) => !open);
-              }}
-              style={({ pressed }) => [
-                styles.summaryBar,
-                pressed && styles.summaryBarPressed,
-              ]}
+          <GestureDetector gesture={panelSwipe}>
+            <View
+              style={styles.routeSummary}
+              onLayout={(e) => setSummaryHeight(e.nativeEvent.layout.height)}
             >
-              <View style={styles.handle} />
-              <View style={styles.summaryRow}>
-                <View
-                  style={styles.distanceBlock}
-                  accessibilityLabel={`${t("trip.travelled")} ${tripDistance ?? "—"} km`}
-                >
-                  <MaterialCommunityIcons
-                    name="truck-outline"
-                    size={28}
-                    color={COLORS.text}
-                  />
-                  <GlobalText style={styles.routeDistanceNumber}>
-                    {tripDistance ?? "—"}
-                  </GlobalText>
-                  {tripDistance !== null && (
-                    <GlobalText style={styles.routeDistanceUnit}>km</GlobalText>
-                  )}
-                </View>
-                <View style={styles.toggle}>
-                  <Ionicons
-                    name={detailsOpen ? "chevron-down" : "chevron-up"}
-                    size={18}
-                    color={COLORS.text}
-                  />
+              <View
+                accessible
+                accessibilityRole="adjustable"
+                accessibilityLabel={t(
+                  detailsOpen ? "trip.hideDetails" : "trip.showDetails",
+                )}
+                accessibilityHint={t("trip.swipeHint")}
+                accessibilityState={{ expanded: detailsOpen }}
+                accessibilityActions={[
+                  { name: "increment" },
+                  { name: "decrement" },
+                  { name: "activate" },
+                ]}
+                onAccessibilityAction={(e) => {
+                  const action = e.nativeEvent.actionName;
+                  openDetails(
+                    action === "increment" ||
+                      (action === "activate" && !detailsOpen),
+                  );
+                }}
+                style={styles.summaryBar}
+              >
+                <View style={styles.handle} />
+                <View style={styles.summaryRow}>
+                  <View
+                    style={styles.distanceBlock}
+                    accessibilityLabel={`${t("trip.travelled")} ${tripDistance ?? "—"} km`}
+                  >
+                    <MaterialCommunityIcons
+                      name="truck-outline"
+                      size={28}
+                      color={COLORS.text}
+                    />
+                    <GlobalText style={styles.routeDistanceNumber}>
+                      {tripDistance ?? "—"}
+                    </GlobalText>
+                    {tripDistance !== null && (
+                      <GlobalText style={styles.routeDistanceUnit}>km</GlobalText>
+                    )}
+                  </View>
                 </View>
               </View>
-            </Pressable>
 
-            {detailsOpen && (
-              <View style={styles.stopsRow}>
-                <StopSlot
-                  icon="business-outline"
-                  iconColor={COLORS.success}
-                  iconStyle={styles.factoryIcon}
-                  label={t("trip.factory")}
-                  name={trip.factory.name || t("trip.factory")}
-                  onPress={() => toggleTooltip("factory")}
-                />
-                <View style={styles.stopDivider} />
-                <StopSlot
-                  icon="location-outline"
-                  iconColor={COLORS.accent}
-                  iconStyle={styles.dealerIcon}
-                  label={t("trip.destination")}
-                  name={trip.dealer?.name || t("trip.destination")}
-                  onPress={() => toggleTooltip("dealer")}
-                />
-              </View>
-            )}
-
-            {detailsOpen && lastDeviation && (
-              <View style={styles.deviationRow}>
-                <View style={styles.deviationIcon}>
-                  <Ionicons
-                    name="warning-outline"
-                    size={20}
-                    color={COLORS.warning}
+              {detailsOpen && (
+                <View style={styles.stopsRow}>
+                  <StopSlot
+                    icon="business-outline"
+                    iconColor={COLORS.success}
+                    iconStyle={styles.factoryIcon}
+                    label={t("trip.factory")}
+                    name={trip.factory.name || t("trip.factory")}
+                    onPress={() => toggleTooltip("factory")}
+                  />
+                  <View style={styles.stopDivider} />
+                  <StopSlot
+                    icon="location-outline"
+                    iconColor={COLORS.accent}
+                    iconStyle={styles.dealerIcon}
+                    label={t("trip.destination")}
+                    name={trip.dealer?.name || t("trip.destination")}
+                    onPress={() => toggleTooltip("dealer")}
                   />
                 </View>
-                <View style={styles.stopText}>
-                  <GlobalText style={styles.routeLabel}>
-                    {t("trip.lastDeviation")}
-                  </GlobalText>
-                  <GlobalText style={styles.routeName} numberOfLines={1}>
-                    {lastDeviation}
-                  </GlobalText>
+              )}
+
+              {detailsOpen && lastDeviation && (
+                <View style={styles.deviationRow}>
+                  <View style={styles.deviationIcon}>
+                    <Ionicons
+                      name="warning-outline"
+                      size={20}
+                      color={COLORS.warning}
+                    />
+                  </View>
+                  <View style={styles.stopText}>
+                    <GlobalText style={styles.routeLabel}>
+                      {t("trip.lastDeviation")}
+                    </GlobalText>
+                    <GlobalText style={styles.routeName} numberOfLines={1}>
+                      {lastDeviation}
+                    </GlobalText>
+                  </View>
                 </View>
-              </View>
-            )}
-          </View>
+              )}
+            </View>
+          </GestureDetector>
 
           {/* Any tap outside the bubble (map or panel) closes it. */}
           {detailsOpen && tooltip && (

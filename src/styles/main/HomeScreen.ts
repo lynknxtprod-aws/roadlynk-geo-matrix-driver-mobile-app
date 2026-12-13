@@ -142,9 +142,6 @@ export const styles = StyleSheet.create({
     paddingBottom: SPACING.md,
     gap: SPACING.sm,
   },
-  summaryBarPressed: {
-    opacity: 0.7,
-  },
   handle: {
     alignSelf: "center",
     width: ms(44),
@@ -173,16 +170,6 @@ export const styles = StyleSheet.create({
   routeDistanceUnit: {
     fontSize: FONT_SIZE.md,
     color: COLORS.textMuted,
-  },
-  toggle: {
-    width: ms(38),
-    height: ms(38),
-    borderRadius: BUTTON_RADIUS,
-    backgroundColor: COLORS.secondary,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: "center",
-    justifyContent: "center",
   },
   // Opened: factory | destination, two halves with a divider.
   stopsRow: {
@@ -297,7 +284,7 @@ export const styles = StyleSheet.create({
     fontFamily: FONTS.semiBold,
     color: COLORS.text,
   },
-  // Header actions (bell, refresh).
+  // Header action (refresh).
   headerButton: {
     width: ms(42),
     height: ms(42),
@@ -310,17 +297,6 @@ export const styles = StyleSheet.create({
   },
   headerButtonPressed: {
     backgroundColor: COLORS.secondary,
-  },
-  alertDot: {
-    position: "absolute",
-    top: ms(9),
-    right: ms(10),
-    width: ms(9),
-    height: ms(9),
-    borderRadius: ms(5),
-    backgroundColor: COLORS.accent,
-    borderWidth: 1.5,
-    borderColor: COLORS.card,
   },
   errorBanner: {
     flexDirection: "row",
