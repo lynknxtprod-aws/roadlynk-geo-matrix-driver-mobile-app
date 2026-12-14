@@ -11,24 +11,17 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
-import {
-  NavigationProp,
-  useFocusEffect,
-  useNavigation,
-} from "@react-navigation/native";
+import { useFocusEffect } from "@react-navigation/native";
 
 import { BORDER_RADIUS, COLORS, SPACING } from "../../../constants/theme";
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useCurrentTrip } from "../../../hooks/useCurrentTrip";
 import { localizeKnownText } from "../../../i18n/translations";
-import type { RootStackParamList } from "../../../navigation/MainNavigator";
 import { styles } from "../../../styles/main/HomeScreen";
 import { GlobalText } from "../../GlobalText";
 import { ScreenHeader } from "../../modules/ScreenHeader";
 import { TripMap } from "../../modules/TripMap";
-import { Button } from "../../primitives/Button";
-import { Card } from "../../primitives/Card";
 
 /** "5 Dec, 3:42 pm" in the app language; null for a missing or invalid time. */
 const formatDateTime = (iso: string | null | undefined, language: string) => {
@@ -84,7 +77,6 @@ const SUMMARY_OVERLAP = BORDER_RADIUS["2xl"];
 
 /** Home tab: the driver's current trip with live War Room updates. */
 export const HomeScreen = () => {
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { session } = useAuth();
   const { language, t } = useLanguage();
   const {
@@ -132,14 +124,6 @@ export const HomeScreen = () => {
     const timer = setTimeout(() => setTooltip(null), TOOLTIP_MS);
     return () => clearTimeout(timer);
   }, [tooltip]);
-
-  const openBagCount = () => {
-    if (!trip) return;
-    navigation.navigate("BagCount", {
-      tripId: trip.trip.id,
-      truckNumber: trip.trip.truckNumber,
-    });
-  };
 
   const tripDistance =
     trip?.trip.distanceTravelledKm.toLocaleString(
@@ -216,29 +200,6 @@ export const HomeScreen = () => {
                     {displayedError}
                   </GlobalText>
                 </View>
-              )}
-
-              {trip.trip.bagCountPending && (
-                <Card style={styles.bagCard}>
-                  <View style={styles.bagHeader}>
-                    <View style={styles.bagIcon}>
-                      <Ionicons
-                        name="cube-outline"
-                        size={22}
-                        color={COLORS.accent}
-                      />
-                    </View>
-                    <View style={styles.bagText}>
-                      <GlobalText style={styles.bagTitle}>
-                        {t("home.bagRequired")}
-                      </GlobalText>
-                      <GlobalText style={styles.bagSubtitle}>
-                        {t("home.bagSubtitle")}
-                      </GlobalText>
-                    </View>
-                  </View>
-                  <Button title={t("home.enterBagCount")} onPress={openBagCount} />
-                </Card>
               )}
             </View>
           </View>

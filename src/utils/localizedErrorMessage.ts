@@ -7,6 +7,8 @@ const API_ERROR_KEYS: Record<string, TranslationKey> = {
   [API_ERRORS.tripNotFound]: "error.tripNotFound",
   [API_ERRORS.bagCountNotAvailable]: "error.bagNotOpen",
   [API_ERRORS.bagCountAlreadySubmitted]: "error.bagAlreadySubmitted",
+  [API_ERRORS.dealerNotEntered]: "unload.dealerNotEntered",
+  [API_ERRORS.unloadExceedsRemaining]: "unload.exceedsRemaining",
   [API_ERRORS.invalidCredentials]: "login.invalidCredentials",
   [API_ERRORS.accountInactive]: "login.accountInactive",
 };

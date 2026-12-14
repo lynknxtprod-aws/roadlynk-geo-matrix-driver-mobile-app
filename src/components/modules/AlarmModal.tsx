@@ -16,8 +16,6 @@ interface AlarmModalProps {
   visible: boolean;
   title: string;
   message: string;
-  /** Button text; defaults to "Stop alarm". What the button does is up to onStop. */
-  stopLabel?: string;
   onStop: () => void;
 }
 
@@ -25,7 +23,7 @@ interface AlarmModalProps {
  * Full-screen ringing alarm: red backdrop edge to edge, content centred, Stop button at the bottom.
  * Only the Stop button dismisses it (Android back is ignored, so it can't be closed by accident).
  */
-export const AlarmModal = ({ visible, title, message, stopLabel, onStop }: AlarmModalProps) => {
+export const AlarmModal = ({ visible, title, message, onStop }: AlarmModalProps) => {
   const { language, t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [pulse] = useState(() => new Animated.Value(0));
@@ -47,7 +45,6 @@ export const AlarmModal = ({ visible, title, message, stopLabel, onStop }: Alarm
   const rotate = pulse.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: ['0deg', '-8deg', '0deg', '8deg', '0deg'] });
   const displayTitle = localizeKnownText(title, language);
   const displayMessage = localizeKnownText(message, language);
-  const displayStopLabel = stopLabel ? localizeKnownText(stopLabel, language) : t('alarm.stop');
 
   return (
     <Modal
@@ -85,7 +82,7 @@ export const AlarmModal = ({ visible, title, message, stopLabel, onStop }: Alarm
           style={({ pressed }) => [styles.stopButton, pressed && styles.stopButtonPressed]}
         >
           <Ionicons name="stop-circle" size={ms(24)} color={COLORS.accent} />
-          <GlobalText style={styles.stopLabel}>{displayStopLabel}</GlobalText>
+          <GlobalText style={styles.stopLabel}>{t('alarm.stop')}</GlobalText>
         </Pressable>
       </LinearGradient>
     </Modal>

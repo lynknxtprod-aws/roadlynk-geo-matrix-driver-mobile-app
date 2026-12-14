@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { COLORS } from '../constants/theme';
+import type { LatLng } from '../services/trips';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { usePushNotifications } from '../hooks/usePushNotifications';
@@ -11,7 +12,7 @@ import { LoginScreen } from '../components/screens/auth/LoginScreen';
 import { SplashScreen } from '../components/screens/auth/SplashScreen';
 import { HomeScreen } from '../components/screens/main/HomeScreen';
 import { ProfileScreen } from '../components/screens/main/ProfileScreen';
-import { BagCountScreen } from '../components/screens/trip/BagCountScreen';
+import { UnloadBagScreen } from '../components/screens/trip/UnloadBagScreen';
 import { TabBar } from '../components/modules/TabBar';
 
 // Add a screen: create it under components/screens/<group>/, register its
@@ -19,8 +20,12 @@ import { TabBar } from '../components/modules/TabBar';
 export type RootStackParamList = {
   Auth: undefined;
   Main: undefined;
-  /** Bag-count form for the active trip. */
-  BagCount: { tripId: string; truckNumber?: string };
+  /** Unloading entry (count + photo), opened from Profile. lastPosition = truck position known so far. */
+  UnloadBag: {
+    tripId: string;
+    truckNumber?: string;
+    lastPosition: LatLng | null;
+  };
 };
 
 export type AuthStackParamList = {
@@ -51,7 +56,7 @@ const AuthNavigator = () => (
 );
 
 const MainTabNavigator = () => {
-  // Push registration and bag-count prompts run only while a driver is logged in.
+  // Push registration and the distance alarm run only while a driver is logged in.
   usePushNotifications();
 
   return (
@@ -79,9 +84,9 @@ const AppNavigator = () => {
           <>
             <RootStack.Screen name="Main" component={MainTabNavigator} />
             <RootStack.Screen
-              name="BagCount"
-              component={BagCountScreen}
-              options={{ animation: 'slide_from_bottom', gestureEnabled: false }}
+              name="UnloadBag"
+              component={UnloadBagScreen}
+              options={{ animation: 'slide_from_bottom' }}
             />
           </>
         ) : (

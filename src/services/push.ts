@@ -19,7 +19,7 @@ export type PushMessage = {
   notification?: { title?: string; body?: string };
 };
 
-/** `data.type` of the server's bag-count push (data also has tripId, truckNumber, …). */
+/** `data.type` of the server's distance-alert push (data also has tripId, truckNumber, …). */
 export const BAG_COUNT_PUSH_TYPE = 'bag_count_required';
 
 /** Android channel the server posts to (server env FCM_ANDROID_CHANNEL_ID). */
@@ -55,7 +55,7 @@ export function registerBackgroundMessageHandler() {
   m.setBackgroundMessageHandler(m.getMessaging(), async () => {});
 }
 
-/** Creates the high-importance channel the server posts bag-count pushes to. */
+/** Creates the high-importance channel the server posts distance alerts to. */
 async function ensureAlertsChannel() {
   // Android never changes the sound of an existing channel, so recreate one that was
   // created without the default sound (e.g. by an earlier build of the app).
@@ -66,7 +66,7 @@ async function ensureAlertsChannel() {
   // Leaving `sound` out gives the system default sound (a string means a custom file).
   await Notifications.setNotificationChannelAsync(ALERTS_CHANNEL_ID, {
     name: 'Trip alerts',
-    description: 'Bag count requests and other trip alerts',
+    description: 'Trip alerts from RoadLynk',
     importance: AndroidImportance.HIGH,
     vibrationPattern: [0, 400, 200, 400],
   });

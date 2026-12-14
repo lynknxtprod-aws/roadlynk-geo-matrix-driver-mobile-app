@@ -21,6 +21,8 @@ const ALARM_CHANNEL_ID = 'alarm';
 const VIBRATION_PATTERN = [0, 800, 400];
 
 let player: AudioPlayer | null = null;
+/** Changes on every start/stop, so a start that was still loading knows it's outdated. */
+let startId = 0;
 
 /** Creates the alarm channel and asks for notification permission. Safe to call repeatedly. */
 export async function prepareAlarm(): Promise<boolean> {
@@ -61,12 +63,15 @@ export async function startAlarm(title: string, body: string): Promise<void> {
 
   cancelAlarmNotification();
   if (player) return; // already ringing in the app
+  const id = ++startId;
 
   await setAudioModeAsync({
     playsInSilentMode: true,
     shouldPlayInBackground: true,
     interruptionMode: 'doNotMix',
   });
+  // Closed, or started again, while the audio mode was being set.
+  if (id !== startId) return;
   player = createAudioPlayer(ALARM_SOUND);
   player.loop = true;
   player.volume = 1;
@@ -77,6 +82,7 @@ export async function startAlarm(title: string, body: string): Promise<void> {
 
 /** Stops everything: in-app sound, vibration, the alarm notification, lock-screen display, volume. */
 export async function stopAlarm(): Promise<void> {
+  startId++;
   Vibration.cancel();
   if (player) {
     player.pause();
@@ -89,8 +95,8 @@ export async function stopAlarm(): Promise<void> {
 }
 
 /**
- * The app is open and nothing needs the alarm any more (e.g. the bag count was already
- * submitted): silence a ringing background notification, unless the in-app alarm runs.
+ * The app is open and nothing needs the alarm any more (e.g. the driver already closed
+ * it for this trip): silence a ringing background notification, unless the in-app alarm runs.
  */
 export function dismissBackgroundAlarm() {
   cancelAlarmNotification();

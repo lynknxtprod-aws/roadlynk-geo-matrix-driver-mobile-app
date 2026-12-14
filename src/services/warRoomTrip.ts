@@ -98,8 +98,6 @@ const makeTrip = (
     typeof active.enteredDealerLocation === "boolean"
       ? active.enteredDealerLocation
       : previousTrip?.trip.enteredDealerLocation ?? false;
-  const thresholdAlertSent = active.thresholdAlertSent === true;
-  const bagCountSubmittedAt = active.bagCountSubmittedAt;
 
   return {
     trip: {
@@ -115,8 +113,6 @@ const makeTrip = (
         stringValue(active.lastDeviationAt) ??
         (active.lastDeviationAt === null ? null : previousTrip?.trip.lastDeviationAt ?? null),
       enteredDealerLocation,
-      bagCountPending:
-        Boolean(active.dcId) && thresholdAlertSent && !bagCountSubmittedAt,
       unloadingCompleted:
         typeof active.unloadingCompleted === "boolean"
           ? active.unloadingCompleted

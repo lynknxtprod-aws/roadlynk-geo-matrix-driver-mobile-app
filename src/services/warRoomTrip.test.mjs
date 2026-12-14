@@ -17,7 +17,6 @@ const initialTrip = {
     startedAt: "2025-01-01T10:00:00.000Z",
     routeStatus: "on_route",
     enteredDealerLocation: false,
-    bagCountPending: false,
     unloadingCompleted: false,
     distanceTravelledKm: 1,
   },

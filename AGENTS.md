@@ -49,7 +49,7 @@ src/
   context/                  # AuthContext, ToastContext (provider + useX hook)
   services/                 # api.ts (axios client, token + refresh interceptors), auth.ts, trips.ts, push.ts, alarm.ts
   constants/                # theme.ts (COLORS, SPACING, FONTS…), responsive.ts (rf/rw/rh), images.ts
-  hooks/                    # useCurrentTrip (polls the trip every 30 s), usePushNotifications (push + bag-count prompt)
+  hooks/                    # useCurrentTrip (polls the trip every 30 s), usePushNotifications (push + distance alarm)
   utils/                    # Helpers (secureStorage.ts)
 modules/trip-alarm/         # Local native Android module: alarm volume, alarm notification, lock screen
 plugins/                    # Local config plugins (Firebase notification-color manifest fix)
@@ -66,7 +66,8 @@ Conventions:
 - Auth: `POST /api/auth/login` (`role: "DRIVER"`) returns a 2-hour access token + a refresh token. `api.ts` refreshes on 401 via `POST /api/auth/refresh-token` and retries; if that fails the driver is logged out. `POST /api/auth/logout` ends the session and deletes the push device. One session per driver: logging in on another phone ends this one. Errors are `{ error: { code, message } }`; use `getErrorCode` / `getErrorMessage` from `services/api.ts`.
 - Trip: `GET /api/driver-trip/active`, then `/:tripId/details` (dealer, truck location) and `/:tripId/route` (approved route), all with the driver's token (`services/trips.ts`).
 - Push: FCM via `@react-native-firebase/messaging` (`services/push.ts`, `hooks/usePushNotifications.ts`, background handler in `index.ts`). Token → `POST /api/driver-notifications/register`. Needs a development build and `google-services.json`; it is a no-op in Expo Go. Android channel `alerts` must match the server's `FCM_ANDROID_CHANNEL_ID`.
-- Bag count: a `bag_count_required` push, or an active trip with `thresholdAlertSent` and no `bagCountSubmittedAt`, opens `BagCount` (`screens/trip/`) → `POST /api/driver-trip/:tripId/bag-count`. The form is mandatory and the alarm rings until it's submitted.
+- Distance alarm: a `bag_count_required` push, or an active trip with `thresholdAlertSent` and no `bagCountSubmittedAt`, rings the full-screen alarm. It is only a warning: there is no form, and once the driver closes it, it doesn't ring again for that trip (trip id kept in AsyncStorage).
+- Unload bag: Profile → `UnloadBag` (`screens/trip/`), bag count + photo → `POST /api/driver-trip/:tripId/bag-count`.
 - Alarm: `services/alarm.ts` + `context/AlarmContext.tsx`; native side in `modules/trip-alarm` (max volume, looping alarm notification, show over the lock screen).
 
 ## Building with EAS

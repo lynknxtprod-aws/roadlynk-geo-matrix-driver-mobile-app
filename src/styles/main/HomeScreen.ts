@@ -96,37 +96,6 @@ export const styles = StyleSheet.create({
     color: COLORS.textMuted,
     fontSize: FONT_SIZE.xs,
   },
-  bagCard: {
-    gap: SPACING.md,
-    borderWidth: 1,
-    borderColor: COLORS.accentRing,
-  },
-  bagHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: SPACING.md,
-  },
-  bagIcon: {
-    width: ms(44),
-    height: ms(44),
-    borderRadius: BORDER_RADIUS.md,
-    backgroundColor: COLORS.accentSoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  bagText: {
-    flex: 1,
-    gap: 2,
-  },
-  bagTitle: {
-    fontSize: FONT_SIZE.md,
-    fontFamily: FONTS.semiBold,
-  },
-  bagSubtitle: {
-    fontSize: FONT_SIZE.xs,
-    lineHeight: rf(16),
-    color: COLORS.textMuted,
-  },
   // Bottom trip summary (white sheet, sits just above the dark tab bar).
   routeSummary: {
     backgroundColor: COLORS.card,

@@ -15,6 +15,10 @@ export const API_ERRORS = {
   bagCountNotAvailable: 'RDL50002',
   bagCountAlreadySubmitted: 'RDL50003',
   routeNotAvailable: 'RDL50004',
+  /** Unloading can only be recorded after the truck enters the dealer location. */
+  dealerNotEntered: 'RDL50005',
+  /** More bags than remain on the truck. */
+  unloadExceedsRemaining: 'RDL50006',
   /** Wrong mobile/password at login; also a missing, invalid or expired access token. */
   invalidCredentials: 'RDL54004',
   accountInactive: 'RDL54005',

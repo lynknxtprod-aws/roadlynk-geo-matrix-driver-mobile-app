@@ -22,16 +22,14 @@ import android.os.Process
 class BagCountPushReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     val extras = intent.extras ?: return
-    // FCM data fields arrive as plain extras; notification fields as gcm.notification.* / gcm.n.*
+    // FCM data fields arrive as plain extras.
     if (extras.getString("type") != BAG_COUNT_TYPE) return
     if (isAppVisibleAndUnlocked(context)) return
 
-    val title = extras.getString("gcm.notification.title")
-      ?: extras.getString("gcm.n.title")
-      ?: "Bag count required"
-    val body = extras.getString("gcm.notification.body")
-      ?: extras.getString("gcm.n.body")
-      ?: "Open RoadLynk and enter the bag count."
+    // Own wording: this is only a warning, while the server's text asks for a bag count.
+    val truck = extras.getString("truckNumber") ?: "Your truck"
+    val title = "Distance warning"
+    val body = "$truck is close to its permitted distance."
 
     AlarmVolume.maximize(context)
     AlarmNotification.show(context, title, body)

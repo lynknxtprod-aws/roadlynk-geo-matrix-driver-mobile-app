@@ -51,49 +51,25 @@ export const styles = StyleSheet.create({
     color: COLORS.textMuted,
     textAlign: 'center',
   },
-  ringingNote: {
-    fontSize: FONT_SIZE.sm,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.accent,
-    textAlign: 'center',
-  },
-  options: {
-    flexDirection: 'row',
-    gap: SPACING.sm,
-  },
-  option: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACING.xs,
-    minHeight: ms(56),
-    paddingHorizontal: SPACING.sm,
-    borderRadius: BUTTON_RADIUS,
-    backgroundColor: COLORS.white,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  optionSelected: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  optionPressed: {
-    opacity: 0.8,
-  },
-  optionLabel: {
-    flexShrink: 1,
-    fontSize: FONT_SIZE.sm,
-    fontFamily: FONTS.medium,
-    color: COLORS.text,
-    textAlign: 'center',
-  },
-  optionLabelSelected: {
-    color: COLORS.textOnPrimary,
-    fontFamily: FONTS.semiBold,
-  },
   formError: {
     fontSize: FONT_SIZE.sm,
     color: COLORS.destructive,
+  },
+  photoSection: {
+    gap: SPACING.sm,
+  },
+  photoLabel: {
+    fontSize: FONT_SIZE.sm,
+    fontFamily: FONTS.medium,
+    color: COLORS.text,
+  },
+  photo: {
+    width: '100%',
+    height: ms(220),
+    borderRadius: BUTTON_RADIUS,
+    backgroundColor: COLORS.muted,
+  },
+  actions: {
+    gap: SPACING.sm,
   },
 });

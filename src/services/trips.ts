@@ -79,7 +79,6 @@ export type DriverTrip = {
     /** When the truck last left the approved route (ISO), or null. */
     lastDeviationAt?: string | null;
     enteredDealerLocation: boolean;
-    bagCountPending: boolean;
     unloadingCompleted?: boolean;
     distanceTravelledKm: number;
   };
@@ -98,15 +97,13 @@ export type DriverTrip = {
   }) | null;
 };
 
-export type BagCountAnswer = { answer: 'yes'; bagCount: number } | { answer: 'no' };
-
 const toLatLng = (p?: GeoPoint | null): LatLng | null =>
   p?.coordinates ? { lat: p.coordinates[1], lng: p.coordinates[0] } : null;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** The distance alert fired and no bag count has been submitted yet: show the form. */
-export const isBagCountPending = (trip: ActiveTrip) =>
+/** The distance alert fired and the server has no bag count yet: the warning alarm applies. */
+export const isDistanceAlertActive = (trip: ActiveTrip) =>
   !!trip.dcId && trip.thresholdAlertSent && !trip.bagCountSubmittedAt;
 
 /** The driver's active trip, or null when there is none (404 RDL50001). */
@@ -162,7 +159,6 @@ export async function getCurrentTrip(): Promise<DriverTrip | null> {
       routeStatus: trip.routeStatus,
       lastDeviationAt: trip.lastDeviationAt ?? null,
       enteredDealerLocation: trip.enteredDealerLocation,
-      bagCountPending: isBagCountPending(trip),
       unloadingCompleted: trip.unloadingCompleted,
       distanceTravelledKm: round1(trip.distanceTravelledMeters / 1000),
     },
@@ -196,12 +192,22 @@ export async function getCurrentTrip(): Promise<DriverTrip | null> {
   };
 }
 
+/** One unloading entry: bags taken off, proof photo and where the truck was. */
+export type UnloadRecord = { bagsUnloaded: number; imageUrl: string; location: LatLng };
+
 /**
- * POST /api/driver-trip/:tripId/bag-count → 202.
- * Errors: 409 RDL50002 (not open yet), 409 RDL50003 (already submitted), 404 RDL50001 (no active trip).
+ * POST /api/driver-trip/:tripId/bag-count → 202, with the unloading body (Profile → Unload bag).
+ * Errors: 409 RDL50002 (no remaining count), RDL50005 (not at the dealer), RDL50006 (too many bags), 404 RDL50001.
  */
-export async function submitBagCount(tripId: string, body: BagCountAnswer): Promise<void> {
+export async function submitUnloadRecord(tripId: string, body: UnloadRecord): Promise<void> {
   await api.post(`/api/driver-trip/${tripId}/bag-count`, body);
+}
+
+/** The truck's last reported position (not the phone's), or null if the server has none. */
+export async function getLastTruckPosition(tripId: string): Promise<LatLng | null> {
+  const { data } = await api.get<TripDetailsResponse>(`/api/driver-trip/${tripId}/details`);
+  const at = data.truckLocation?.location;
+  return at ? { lat: at.lat, lng: at.lng } : null;
 }
 
 /** POST /api/driver-trip/:tripId/unloading-completed. */

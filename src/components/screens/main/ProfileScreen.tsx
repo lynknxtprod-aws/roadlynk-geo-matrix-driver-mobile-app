@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 
 import { COLORS } from '../../../constants/theme';
 import { useAuth } from '../../../context/AuthContext';
@@ -8,6 +9,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { useCurrentTrip } from '../../../hooks/useCurrentTrip';
 import { localizeKnownText } from '../../../i18n/translations';
+import type { RootStackParamList } from '../../../navigation/MainNavigator';
 import { submitUnloadingCompleted } from '../../../services/trips';
 import { styles } from '../../../styles/main/ProfileScreen';
 import { localizedErrorMessage } from '../../../utils/localizedErrorMessage';
@@ -18,10 +20,11 @@ import { Button } from '../../primitives/Button';
 import { LanguageToggle } from '../../primitives/LanguageToggle';
 
 export const ProfileScreen = () => {
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { session, logout } = useAuth();
   const { language, t } = useLanguage();
   const { showToast } = useToast();
-  const { trip, error } = useCurrentTrip(session?.driver.companyId);
+  const { trip, error, isLoading } = useCurrentTrip(session?.driver.companyId);
   const [confirmLogoutVisible, setConfirmLogoutVisible] = useState(false);
   const [confirmUnloadingVisible, setConfirmUnloadingVisible] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -37,6 +40,18 @@ export const ProfileScreen = () => {
     setIsLoggingOut(true);
     await logout();
     // MainNavigator switches back to the Auth stack; this screen unmounts.
+  };
+
+  const openUnloadBag = () => {
+    if (!trip) {
+      showToast({ type: 'info', message: displayedTripError ?? t('unload.noTrip') });
+      return;
+    }
+    navigation.navigate('UnloadBag', {
+      tripId: trip.trip.id,
+      truckNumber: trip.trip.truckNumber,
+      lastPosition: trip.position ? { lat: trip.position.lat, lng: trip.position.lng } : null,
+    });
   };
 
   const completeUnloading = async () => {
@@ -103,6 +118,13 @@ export const ProfileScreen = () => {
             </GlobalText>
           </View>
         )}
+
+        <Button
+          title={t('unload.open')}
+          variant="dark"
+          onPress={openUnloadBag}
+          loading={isLoading}
+        />
 
         {trip?.trip.unloadingCompleted === false &&
           unloadingCompletedTripId !== trip.trip.id && (
