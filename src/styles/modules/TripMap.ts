@@ -30,6 +30,25 @@ export const styles = StyleSheet.create({
     margin: 4,
     elevation: 3,
   },
+  bagMarker: {
+    alignItems: 'center',
+  },
+  bagIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.accent,
+    borderWidth: 2,
+    borderColor: COLORS.white,
+  },
+  // Long enough to lift the icon clear of the truck marker (20 dp radius).
+  bagStem: {
+    width: 3,
+    height: 22,
+    backgroundColor: COLORS.accent,
+  },
   truckHalo: {
     width: 40,
     height: 40,

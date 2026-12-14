@@ -96,7 +96,7 @@ export const styles = StyleSheet.create({
     color: COLORS.textMuted,
     fontSize: FONT_SIZE.xs,
   },
-  // Bottom trip summary (white sheet, sits just above the dark tab bar).
+  // Bottom trip summary (white sheet, sits just above the tab bar).
   routeSummary: {
     backgroundColor: COLORS.card,
     borderTopLeftRadius: BORDER_RADIUS["2xl"],
@@ -140,6 +140,10 @@ export const styles = StyleSheet.create({
     fontSize: FONT_SIZE.md,
     color: COLORS.textMuted,
   },
+  // Past the permitted distance (negative km).
+  routeDistanceOver: {
+    color: COLORS.destructive,
+  },
   // Opened: factory | destination, two halves with a divider.
   stopsRow: {
     flexDirection: "row",
@@ -166,7 +170,7 @@ export const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.md,
     borderRadius: BORDER_RADIUS.md,
-    backgroundColor: COLORS.tabBar,
+    backgroundColor: COLORS.tooltip,
     gap: 2,
     elevation: 6,
   },
@@ -178,7 +182,7 @@ export const styles = StyleSheet.create({
   },
   tooltipLabel: {
     fontSize: FONT_SIZE.xs,
-    color: COLORS.tabInactive,
+    color: COLORS.tooltipMuted,
   },
   tooltipText: {
     fontSize: FONT_SIZE.sm,
@@ -192,7 +196,7 @@ export const styles = StyleSheet.create({
     bottom: -ms(5),
     width: ms(10),
     height: ms(10),
-    backgroundColor: COLORS.tabBar,
+    backgroundColor: COLORS.tooltip,
     transform: [{ rotate: "45deg" }],
   },
   tooltipArrowLeft: {
@@ -254,18 +258,17 @@ export const styles = StyleSheet.create({
     color: COLORS.text,
   },
   // Header action (refresh).
+  // Plain icon; the round fill only shows while pressed.
   headerButton: {
     width: ms(42),
     height: ms(42),
     borderRadius: BUTTON_RADIUS,
+    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: COLORS.card,
-    borderWidth: 1,
-    borderColor: COLORS.border,
   },
   headerButtonPressed: {
-    backgroundColor: COLORS.secondary,
+    backgroundColor: COLORS.border,
   },
   errorBanner: {
     flexDirection: "row",

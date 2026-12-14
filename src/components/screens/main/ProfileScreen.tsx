@@ -1,40 +1,51 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 
 import { COLORS } from '../../../constants/theme';
 import { useAuth } from '../../../context/AuthContext';
 import { useLanguage } from '../../../context/LanguageContext';
-import { useToast } from '../../../context/ToastContext';
 import { useCurrentTrip } from '../../../hooks/useCurrentTrip';
 import { localizeKnownText } from '../../../i18n/translations';
 import type { RootStackParamList } from '../../../navigation/MainNavigator';
-import { submitUnloadingCompleted } from '../../../services/trips';
+import { unloadingTotals } from '../../../services/unloading';
 import { styles } from '../../../styles/main/ProfileScreen';
-import { localizedErrorMessage } from '../../../utils/localizedErrorMessage';
 import { GlobalText } from '../../GlobalText';
 import { ConfirmationModal } from '../../modules/ConfirmationModal';
 import { ScreenHeader } from '../../modules/ScreenHeader';
 import { Button } from '../../primitives/Button';
+import { Card } from '../../primitives/Card';
 import { LanguageToggle } from '../../primitives/LanguageToggle';
+
+/** "Sundaram Kumaraswamy" → "SK": first letters of the first two words. */
+const getInitials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0] ?? '')
+    .join('')
+    .toUpperCase();
 
 export const ProfileScreen = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { session, logout } = useAuth();
   const { language, t } = useLanguage();
-  const { showToast } = useToast();
   const { trip, error, isLoading } = useCurrentTrip(session?.driver.companyId);
   const [confirmLogoutVisible, setConfirmLogoutVisible] = useState(false);
-  const [confirmUnloadingVisible, setConfirmUnloadingVisible] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [isSubmittingUnloading, setIsSubmittingUnloading] = useState(false);
-  const [unloadingCompletedTripId, setUnloadingCompletedTripId] = useState<
-    string | null
-  >(null);
   const driverName = session?.driver.driverName ?? '';
+  const initials = getInitials(driverName);
   const mobileNumber = session?.driver.mobileNumber ?? '';
   const displayedTripError = error ? localizeKnownText(error, language) : null;
+
+  const quantities = trip ? unloadingTotals(trip.trip.bagCount, trip.trip.unloadings) : null;
+  const formatCount = (count: number | null) =>
+    count === null ? '—' : count.toLocaleString(language === 'ta' ? 'ta-IN' : 'en-IN');
+
+  // The server sets this by itself once no bags are left on the truck.
+  const isUnloadingCompleted = trip?.trip.unloadingCompleted === true;
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
@@ -43,10 +54,7 @@ export const ProfileScreen = () => {
   };
 
   const openUnloadBag = () => {
-    if (!trip) {
-      showToast({ type: 'info', message: displayedTripError ?? t('unload.noTrip') });
-      return;
-    }
+    if (!trip) return;
     navigation.navigate('UnloadBag', {
       tripId: trip.trip.id,
       truckNumber: trip.trip.truckNumber,
@@ -54,56 +62,24 @@ export const ProfileScreen = () => {
     });
   };
 
-  const completeUnloading = async () => {
-    if (!trip || isSubmittingUnloading) return;
-
-    setIsSubmittingUnloading(true);
-    try {
-      await submitUnloadingCompleted(trip.trip.id);
-      setUnloadingCompletedTripId(trip.trip.id);
-      setConfirmUnloadingVisible(false);
-      showToast({
-        type: 'success',
-        title: t('profile.unloadingSuccessTitle'),
-        message: t('profile.unloadingSuccessMessage'),
-      });
-    } catch (e) {
-      showToast({
-        type: 'error',
-        message: localizedErrorMessage(e, language, 'profile.unloadingError'),
-      });
-    } finally {
-      setIsSubmittingUnloading(false);
-    }
-  };
-
   return (
     <View style={styles.root}>
       <ScreenHeader title={t('profile.title')} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.identity}>
+          <View style={styles.avatar} accessible={false}>
+            {initials ? (
+              <GlobalText style={styles.avatarText}>{initials}</GlobalText>
+            ) : (
+              <Ionicons name="person" size={28} color={COLORS.accent} />
+            )}
+          </View>
           <View style={styles.identityDetails}>
             <GlobalText style={styles.name} numberOfLines={2}>
               {driverName || t('common.driver')}
             </GlobalText>
-            {!!mobileNumber && (
-              <View style={styles.phoneRow}>
-                <Ionicons name="call-outline" size={16} color={COLORS.textMuted} />
-                <GlobalText style={styles.phoneNumber}>{mobileNumber}</GlobalText>
-              </View>
-            )}
+            {!!mobileNumber && <GlobalText style={styles.phoneNumber}>{mobileNumber}</GlobalText>}
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('profile.signOut')}
-            accessibilityState={{ disabled: isLoggingOut, busy: isLoggingOut }}
-            disabled={isLoggingOut}
-            onPress={() => setConfirmLogoutVisible(true)}
-            style={styles.signOutAction}>
-            <View style={styles.signOutIcon}>
-              <Ionicons name="log-out-outline" size={20} color={COLORS.white} />
-            </View>
-          </Pressable>
         </View>
 
         {displayedTripError && (
@@ -119,42 +95,61 @@ export const ProfileScreen = () => {
           </View>
         )}
 
-        <Button
-          title={t('unload.open')}
-          variant="dark"
-          onPress={openUnloadBag}
-          loading={isLoading}
-        />
+        {quantities && (
+          <Card style={styles.quantities}>
+            <View style={styles.quantityRow}>
+              <GlobalText style={styles.quantityLabel}>{t('unload.totalQuantity')}</GlobalText>
+              <GlobalText style={styles.quantityValue}>{formatCount(quantities.total)}</GlobalText>
+            </View>
+            <View style={[styles.quantityRow, styles.quantityRowDivider]}>
+              <GlobalText style={styles.quantityLabel}>{t('unload.unloadedQuantity')}</GlobalText>
+              <GlobalText style={styles.quantityValue}>{formatCount(quantities.unloaded)}</GlobalText>
+            </View>
+          </Card>
+        )}
 
-        {trip?.trip.unloadingCompleted === false &&
-          unloadingCompletedTripId !== trip.trip.id && (
-            <Button
-              title={t('profile.unloadingCompleted')}
-              onPress={() => setConfirmUnloadingVisible(true)}
-              loading={isSubmittingUnloading}
-            />
-          )}
-
-        <View style={styles.languageRow}>
-          <View style={styles.languageLabel}>
-            <Ionicons name="language-outline" size={18} color={COLORS.textMuted} />
-            <GlobalText style={styles.languageTitle}>{t('profile.language')}</GlobalText>
+        {isUnloadingCompleted ? (
+          <View style={styles.unloadingDone} accessible accessibilityLiveRegion="polite">
+            <Ionicons name="checkmark-circle" size={22} color={COLORS.successStrong} />
+            <GlobalText style={styles.unloadingDoneText}>{t('profile.unloadingDone')}</GlobalText>
           </View>
-          <LanguageToggle />
-        </View>
+        ) : trip ? (
+          <Button title={t('unload.open')} variant="dark" onPress={openUnloadBag} style={styles.unloadButton} />
+        ) : isLoading ? (
+          <View style={styles.tripLoading}>
+            <ActivityIndicator color={COLORS.accent} />
+          </View>
+        ) : (
+          // If the trip failed to load, the error above says so; don't claim there is no trip.
+          !displayedTripError && (
+            <View style={styles.noTrip} accessible>
+              <Ionicons name="cube-outline" size={24} color={COLORS.textMuted} />
+              <View style={styles.noTripText}>
+                <GlobalText style={styles.noTripTitle}>{t('home.noActiveTrip')}</GlobalText>
+                <GlobalText style={styles.noTripMessage}>{t('unload.noTrip')}</GlobalText>
+              </View>
+            </View>
+          )
+        )}
 
+        <View style={styles.settings}>
+          <View style={styles.settingRow}>
+            <Ionicons name="globe-outline" size={24} color={COLORS.textMuted} />
+            <GlobalText style={styles.settingTitle}>{t('profile.language')}</GlobalText>
+            <LanguageToggle />
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: isLoggingOut, busy: isLoggingOut }}
+            disabled={isLoggingOut}
+            onPress={() => setConfirmLogoutVisible(true)}
+            style={({ pressed }) => [styles.settingRow, pressed && styles.settingRowPressed]}>
+            <Ionicons name="log-out-outline" size={24} color={COLORS.destructive} />
+            <GlobalText style={[styles.settingTitle, styles.signOutTitle]}>{t('profile.signOut')}</GlobalText>
+          </Pressable>
+        </View>
       </ScrollView>
 
-      <ConfirmationModal
-        visible={confirmUnloadingVisible}
-        title={t('profile.unloadingConfirmTitle')}
-        message={t('profile.unloadingConfirmMessage')}
-        confirmText={t('common.yes')}
-        cancelText={t('common.no')}
-        loading={isSubmittingUnloading}
-        onConfirm={completeUnloading}
-        onCancel={() => setConfirmUnloadingVisible(false)}
-      />
       <ConfirmationModal
         visible={confirmLogoutVisible}
         title={t('profile.signOutTitle')}

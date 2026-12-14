@@ -1,4 +1,5 @@
 import type { DriverTrip, LatLng } from "./trips";
+import { parseUnloadings } from "./unloading";
 
 type LiveState = {
   trip: DriverTrip | null;
@@ -21,6 +22,12 @@ const stringValue = (value: unknown): string | null =>
 const numberValue = (value: unknown): number | null => {
   const parsed = typeof value === "number" ? value : Number(value);
   return Number.isFinite(parsed) ? parsed : null;
+};
+
+/** null from the server means "no value"; a missing field keeps what we had. */
+const nullableNumber = (value: unknown, previous: number | null | undefined): number | null => {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  return value === null ? null : previous ?? null;
 };
 
 const timestampValue = (...values: unknown[]): { value: string | undefined; time: number } => {
@@ -91,7 +98,7 @@ const makeTrip = (
   const sameTrip = previous?.trip.id === activeTripId;
   const previousTrip = sameTrip ? previous : null;
   const distanceTravelledMeters = numberValue(active.distanceTravelledMeters);
-  const permittedKm = numberValue(active.sapKm);
+  const sapKm = numberValue(active.sapKm);
   const factoryLocation = coordinates(factory?.location);
   const dealerLocation = coordinates(destination?.location);
   const enteredDealerLocation =
@@ -117,6 +124,14 @@ const makeTrip = (
         typeof active.unloadingCompleted === "boolean"
           ? active.unloadingCompleted
           : previousTrip?.trip.unloadingCompleted,
+      bagCount: nullableNumber(active.bagCount, previousTrip?.trip.bagCount),
+      permittedKm: nullableNumber(active.permittedKm, previousTrip?.trip.permittedKm),
+      backToFactoryKm:
+        typeof active.backToFactoryDistanceMeters === "number"
+          ? Math.round((active.backToFactoryDistanceMeters / 1000) * 10) / 10
+          : nullableNumber(active.backToFactoryDistanceMeters, previousTrip?.trip.backToFactoryKm),
+      unloadings:
+        parseUnloadings(active.unloadingRecords) ?? previousTrip?.trip.unloadings ?? [],
       distanceTravelledKm:
         distanceTravelledMeters === null
           ? previousTrip?.trip.distanceTravelledKm ?? 0
@@ -135,7 +150,7 @@ const makeTrip = (
           }
         : null,
     route: previousTrip?.route ?? [],
-    routeKm: previousTrip?.routeKm ?? permittedKm,
+    routeKm: previousTrip?.routeKm ?? sapKm,
     position,
   };
 };

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Constants from 'expo-constants';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, StyleProp, View, ViewStyle } from 'react-native';
 import MapView, { Circle, Marker, Polyline, PROVIDER_GOOGLE, type LatLng as MapLatLng } from 'react-native-maps';
 import Svg, { Path } from 'react-native-svg';
@@ -8,10 +8,11 @@ import Svg, { Path } from 'react-native-svg';
 import { COLORS, ICON_BUTTON, SPACING } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
 import type { DriverTrip, LatLng } from '../../services/trips';
+import { groupUnloadings } from '../../services/unloading';
 import { styles } from '../../styles/modules/TripMap';
 import { GlobalText } from '../GlobalText';
 
-type TripMapData = Pick<DriverTrip, 'factory' | 'dealer' | 'route' | 'position'>;
+type TripMapData = Pick<DriverTrip, 'trip' | 'factory' | 'dealer' | 'route' | 'position'>;
 
 /** Set by app.config.js from GOOGLE_MAPS_API_KEY. Without a key the native Maps SDK crashes on open. */
 const MAPS_CONFIGURED = Constants.expoConfig?.extra?.googleMapsConfigured === true;
@@ -59,6 +60,31 @@ const StopPin = ({ coordinate, color, title }: { coordinate: MapLatLng; color: s
   return (
     <Marker coordinate={coordinate} title={title} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={tracks}>
       <View style={[styles.pin, { backgroundColor: color }]} />
+    </Marker>
+  );
+};
+
+/**
+ * Bag icon on a stem whose foot is the exact unloading spot. It stands above the truck
+ * marker, which is usually parked on the same spot and would otherwise cover it.
+ */
+const BagMarker = ({ coordinate, title, description }: { coordinate: MapLatLng; title: string; description?: string }) => {
+  const tracks = useTrackOnce();
+  return (
+    <Marker
+      coordinate={coordinate}
+      title={title}
+      description={description}
+      anchor={{ x: 0.5, y: 1 }}
+      zIndex={1001}
+      tracksViewChanges={tracks}
+    >
+      <View style={styles.bagMarker}>
+        <View style={styles.bagIcon}>
+          <MaterialCommunityIcons name="sack" size={20} color={COLORS.white} />
+        </View>
+        <View style={styles.bagStem} />
+      </View>
     </Marker>
   );
 };
@@ -145,6 +171,7 @@ export const TripMap = ({
   const factory = isValid(data.factory.location) ? toMap(data.factory.location) : null;
   const dealer = data.dealer && isValid(data.dealer.location) ? toMap(data.dealer.location) : null;
   const zoneRadius = Number(data.dealer?.zoneRadiusMeters);
+  const unloadingSpots = useMemo(() => groupUnloadings(data.trip.unloadings), [data.trip.unloadings]);
   const truck = isValid(data.position) ? toMap(data.position) : null;
 
   // Trail of positions already driven, extended on each new truck position (adjusted during render, not in an effect).
@@ -268,6 +295,15 @@ export const TripMap = ({
         )}
         {dealer && <StopPin coordinate={dealer} color={COLORS.accent} title={data.dealer?.name ?? undefined} />}
         {truck && <TruckMarker coordinate={truck} heading={data.position?.heading} title={t('trip.youAreHere')} />}
+        {/* Where bags were unloaded; tap for the count (each entry listed if there were several on one spot). */}
+        {unloadingSpots.map((spot) => (
+          <BagMarker
+            key={spot.key}
+            coordinate={toMap(spot.location)}
+            title={t('unload.bagsUnloadedHere', { count: spot.totalBags })}
+            description={spot.counts.length > 1 ? spot.counts.join(' + ') : undefined}
+          />
+        ))}
       </MapView>
       {ready && (
         <MapControl

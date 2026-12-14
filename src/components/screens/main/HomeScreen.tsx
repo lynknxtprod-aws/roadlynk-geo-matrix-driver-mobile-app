@@ -18,6 +18,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useCurrentTrip } from "../../../hooks/useCurrentTrip";
 import { localizeKnownText } from "../../../i18n/translations";
+import { remainingKm } from "../../../services/remainingDistance";
 import { styles } from "../../../styles/main/HomeScreen";
 import { GlobalText } from "../../GlobalText";
 import { ScreenHeader } from "../../modules/ScreenHeader";
@@ -125,10 +126,11 @@ export const HomeScreen = () => {
     return () => clearTimeout(timer);
   }, [tooltip]);
 
+  // Km left: to the permitted limit, or back to the factory once unloading is completed.
+  const kmLeft = trip ? remainingKm(trip.trip) : null;
+  const overLimit = kmLeft !== null && kmLeft < 0;
   const tripDistance =
-    trip?.trip.distanceTravelledKm.toLocaleString(
-      language === "ta" ? "ta-IN" : "en-IN",
-    ) ?? null;
+    kmLeft?.toLocaleString(language === "ta" ? "ta-IN" : "en-IN") ?? null;
 
   // When the truck last left the approved route (from the War Room socket); hidden while null.
   const lastDeviation = formatDateTime(trip?.trip.lastDeviationAt, language);
@@ -156,7 +158,7 @@ export const HomeScreen = () => {
             {isRefreshing ? (
               <ActivityIndicator size="small" color={COLORS.text} />
             ) : (
-              <Ionicons name="refresh-outline" size={22} color={COLORS.text} />
+              <Ionicons name="refresh-outline" size={24} color={COLORS.text} />
             )}
           </Pressable>
         }
@@ -236,18 +238,18 @@ export const HomeScreen = () => {
                 <View style={styles.summaryRow}>
                   <View
                     style={styles.distanceBlock}
-                    accessibilityLabel={`${t("trip.travelled")} ${tripDistance ?? "—"} km`}
+                    accessibilityLabel={`${t("trip.remaining")} ${tripDistance ?? "—"} km`}
                   >
                     <MaterialCommunityIcons
                       name="truck-outline"
                       size={28}
                       color={COLORS.text}
                     />
-                    <GlobalText style={styles.routeDistanceNumber}>
+                    <GlobalText style={[styles.routeDistanceNumber, overLimit && styles.routeDistanceOver]}>
                       {tripDistance ?? "—"}
                     </GlobalText>
                     {tripDistance !== null && (
-                      <GlobalText style={styles.routeDistanceUnit}>km</GlobalText>
+                      <GlobalText style={[styles.routeDistanceUnit, overLimit && styles.routeDistanceOver]}>km</GlobalText>
                     )}
                   </View>
                 </View>

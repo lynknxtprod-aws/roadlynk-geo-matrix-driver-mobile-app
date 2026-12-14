@@ -1,8 +1,11 @@
 import React from 'react';
 import { StyleSheet, Text, TextProps, TextStyle } from 'react-native';
 
-import { FONTS, MAX_FONT_SCALE, TAMIL_FONTS } from '../constants/theme';
+import { FONTS, MAX_FONT_SCALE, TAMIL_FONT_SCALE, TAMIL_FONTS } from '../constants/theme';
 import { styles } from '../styles/GlobalText';
+
+/** React Native's own size for text without a fontSize. */
+const DEFAULT_FONT_SIZE = 14;
 
 const HAS_TAMIL = /[஀-௿]/;
 /** A run of Tamil words (spaces between Tamil words stay inside the run). */
@@ -29,11 +32,16 @@ const tamilFamilyFor = (style: TextStyle | null | undefined) => {
 
 /**
  * Use instead of <Text>. Latin letters and digits use Roboto; Tamil characters use Noto Sans Tamil
- * at the same size and weight, so mixed text ("128.6 கி.மீ") looks the same in both languages.
+ * at the same weight and 0.85 of the size (TAMIL_FONT_SCALE), because its letters look bigger;
+ * this way mixed text ("128.6 கி.மீ") looks the same in both languages.
  */
 export const GlobalText = ({ style, children, maxFontSizeMultiplier = MAX_FONT_SCALE, ...props }: TextProps) => {
-  const flattened = StyleSheet.flatten([styles.default, style]);
-  const tamilStyle: TextStyle = { fontFamily: tamilFamilyFor(flattened), fontWeight: 'normal' };
+  const flattened: TextStyle = StyleSheet.flatten([styles.default, style]) ?? {};
+  const tamilStyle: TextStyle = {
+    fontFamily: tamilFamilyFor(flattened),
+    fontWeight: 'normal',
+    fontSize: (flattened.fontSize ?? DEFAULT_FONT_SIZE) * TAMIL_FONT_SCALE,
+  };
 
   const content = React.Children.map(children, (child) => {
     if (typeof child !== 'string' || !HAS_TAMIL.test(child)) return child;

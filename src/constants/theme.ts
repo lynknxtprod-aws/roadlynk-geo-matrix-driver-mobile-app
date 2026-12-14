@@ -37,14 +37,16 @@ export const COLORS = {
   destructive: '#E7000B', // --destructive
   destructiveSoft: 'rgba(231, 0, 11, 0.08)',
   success: '#059669', // emerald-600
+  successStrong: '#047857', // emerald-700: green text and icons
   successSoft: '#ECFDF5', // emerald-50
   warning: '#D97706',
   warningSoft: '#FFFBEB', // amber-50
   info: '#2563EB',
 
   white: '#FFFFFF',
-  tabBar: '#1E293B', // bottom tab bar: slate navy
-  tabInactive: '#CBD5E1', // inactive tab icon/label on the navy bar
+  tabBar: '#ECEEF1', // bottom tab bar: soft grey, so the white bubble behind the active icon shows
+  tooltip: '#1E293B', // Home factory/dealer name tooltip: slate navy
+  tooltipMuted: '#CBD5E1', // secondary text on the navy tooltip
 } as const;
 
 /** --gradient-accent: the red fill used for primary actions and the active nav item. */
@@ -77,8 +79,8 @@ export const BORDER_RADIUS = {
   full: 999,
 } as const;
 
-/** Corner radius for every button: rectangles, not circles or pills. */
-export const BUTTON_RADIUS = 4;
+/** Corner radius for every button: fully rounded, WhatsApp style. */
+export const BUTTON_RADIUS = BORDER_RADIUS.full;
 
 /** Font sizes scale moderately with screen width. */
 export const FONT_SIZE = {
@@ -114,6 +116,9 @@ export const TAMIL_FONTS = {
   [FONTS.semiBold]: 'NotoSansTamil-SemiBold',
   [FONTS.bold]: 'NotoSansTamil-Bold',
 } as const;
+
+/** Tamil letters look bigger than Latin ones at the same font size, so they're drawn at this share of it. */
+export const TAMIL_FONT_SCALE = 0.85;
 
 /** Upper limit for Android's system font-size setting, so very large settings can't break layouts. */
 export const MAX_FONT_SCALE = 1.3;

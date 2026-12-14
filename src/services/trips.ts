@@ -1,4 +1,5 @@
 import api, { getErrorStatus } from './api';
+import { parseUnloadings, type Unloading } from './unloading';
 
 export type LatLng = { lat: number; lng: number };
 
@@ -21,14 +22,19 @@ export type ActiveTrip = {
   sapKm?: number | null;
   permittedKm?: number | null;
   distanceTravelledMeters: number;
+  /** Distance left back to the factory, in metres; null until unloading is completed. */
+  backToFactoryDistanceMeters?: number | null;
   routeStatus: 'on_route' | 'deviated';
   /** When the truck last left the approved route (ISO), or null if it never has. */
   lastDeviationAt?: string | null;
   enteredDealerLocation: boolean;
   /** The distance alert (bag-count push) was sent. */
   thresholdAlertSent: boolean;
-  bagCountSubmittedAt?: string | null;
   unloadingCompleted?: boolean;
+  /** Bags still on the truck: the server subtracts every unloading. */
+  bagCount?: number | null;
+  /** Parsed by parseUnloadings. */
+  unloadingRecords?: unknown;
 };
 
 /** GET /api/driver-trip/:tripId/details (fields the app uses). */
@@ -80,7 +86,14 @@ export type DriverTrip = {
     lastDeviationAt?: string | null;
     enteredDealerLocation: boolean;
     unloadingCompleted?: boolean;
+    /** Bags still on the truck (see unloadingTotals), or null before a DC is attached. */
+    bagCount: number | null;
+    unloadings: Unloading[];
     distanceTravelledKm: number;
+    /** Distance the truck may travel on this trip, or null before a DC is attached. */
+    permittedKm: number | null;
+    /** Distance left back to the factory, or null until unloading is completed. */
+    backToFactoryKm: number | null;
   };
   factory: TripStop;
   dealer: (TripStop & { zoneRadiusMeters?: number | null }) | null;
@@ -102,9 +115,9 @@ const toLatLng = (p?: GeoPoint | null): LatLng | null =>
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** The distance alert fired and the server has no bag count yet: the warning alarm applies. */
+/** The distance alert fired: the warning alarm applies, whatever the unloading status. */
 export const isDistanceAlertActive = (trip: ActiveTrip) =>
-  !!trip.dcId && trip.thresholdAlertSent && !trip.bagCountSubmittedAt;
+  !!trip.dcId && trip.thresholdAlertSent;
 
 /** The driver's active trip, or null when there is none (404 RDL50001). */
 export async function getActiveTrip(): Promise<ActiveTrip | null> {
@@ -160,7 +173,12 @@ export async function getCurrentTrip(): Promise<DriverTrip | null> {
       lastDeviationAt: trip.lastDeviationAt ?? null,
       enteredDealerLocation: trip.enteredDealerLocation,
       unloadingCompleted: trip.unloadingCompleted,
+      bagCount: trip.bagCount ?? null,
+      unloadings: parseUnloadings(trip.unloadingRecords) ?? [],
       distanceTravelledKm: round1(trip.distanceTravelledMeters / 1000),
+      permittedKm: trip.permittedKm ?? null,
+      backToFactoryKm:
+        trip.backToFactoryDistanceMeters == null ? null : round1(trip.backToFactoryDistanceMeters / 1000),
     },
     factory: {
       name: factoryName,
@@ -208,9 +226,4 @@ export async function getLastTruckPosition(tripId: string): Promise<LatLng | nul
   const { data } = await api.get<TripDetailsResponse>(`/api/driver-trip/${tripId}/details`);
   const at = data.truckLocation?.location;
   return at ? { lat: at.lat, lng: at.lng } : null;
-}
-
-/** POST /api/driver-trip/:tripId/unloading-completed. */
-export async function submitUnloadingCompleted(tripId: string): Promise<void> {
-  await api.post(`/api/driver-trip/${tripId}/unloading-completed`, { unloadingCompleted: true });
 }

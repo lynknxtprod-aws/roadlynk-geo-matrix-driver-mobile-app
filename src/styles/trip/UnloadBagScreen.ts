@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { ms, rf } from '../../constants/responsive';
-import { COLORS, FONTS, FONT_SIZE, SPACING, BUTTON_RADIUS } from '../../constants/theme';
+import { COLORS, FONTS, FONT_SIZE, SPACING, BORDER_RADIUS } from '../../constants/theme';
 
 const ICON_CHIP = ms(84);
 
@@ -66,7 +66,7 @@ export const styles = StyleSheet.create({
   photo: {
     width: '100%',
     height: ms(220),
-    borderRadius: BUTTON_RADIUS,
+    borderRadius: BORDER_RADIUS.lg,
     backgroundColor: COLORS.muted,
   },
   actions: {

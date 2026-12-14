@@ -15,7 +15,7 @@ interface ScreenHeaderProps {
   logoDisabled?: boolean;
 }
 
-/** Compact brand header with the current page title. */
+/** WhatsApp-style header: small logo, large page title, plain icon actions on the right. */
 export const ScreenHeader = ({
   title,
   right,
@@ -53,14 +53,9 @@ export const ScreenHeader = ({
               accessibilityLabel="RoadLynk logo"
             />
           )}
-          <View style={styles.titles}>
-            <GlobalText style={styles.brandName} numberOfLines={1} accessibilityRole="header">
-              RoadLynk-Driver
-            </GlobalText>
-            <GlobalText style={styles.title} numberOfLines={1}>
-              {title}
-            </GlobalText>
-          </View>
+          <GlobalText style={styles.title} numberOfLines={1} accessibilityRole="header">
+            {title}
+          </GlobalText>
         </View>
         {right ? <View style={styles.actions}>{right}</View> : null}
       </View>

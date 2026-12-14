@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { COLORS, FONTS, FONT_SIZE, SPACING } from '../../constants/theme';
+import { COLORS, FONTS, SPACING } from '../../constants/theme';
 import { ms, rf } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
@@ -31,26 +31,16 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  titles: {
-    flex: 1,
-    minWidth: 0,
-    gap: 1,
-  },
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  brandName: {
-    fontFamily: FONTS.semiBold,
-    fontSize: FONT_SIZE.md,
-    color: COLORS.text,
-    lineHeight: rf(20),
-  },
   title: {
-    fontFamily: FONTS.regular,
-    fontSize: FONT_SIZE.xs,
-    color: COLORS.textMuted,
-    lineHeight: rf(16),
+    flexShrink: 1,
+    fontFamily: FONTS.bold,
+    fontSize: rf(22),
+    lineHeight: rf(30),
+    color: COLORS.text,
   },
 });

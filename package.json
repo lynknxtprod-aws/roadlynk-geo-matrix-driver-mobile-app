@@ -56,7 +56,7 @@
     "android": "expo run:android",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/services/warRoomTrip.test.mjs src/i18n/translations.test.mjs"
+    "test": "tsx --test src/services/warRoomTrip.test.mjs src/services/unloading.test.mjs src/services/remainingDistance.test.mjs src/i18n/translations.test.mjs"
   },
   "private": true
 }

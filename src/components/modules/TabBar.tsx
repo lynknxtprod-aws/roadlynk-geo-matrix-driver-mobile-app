@@ -18,8 +18,8 @@ const TABS: Record<string, { label: 'tabs.home' | 'tabs.profile'; active: IconNa
 };
 
 /**
- * Slate-navy bottom navigation, so it reads as separate from the white cards/panels above it.
- * The active tab is a red pill with icon + label; inactive tabs are muted.
+ * WhatsApp-style bottom navigation: soft grey bar, icon above its label,
+ * and a white bubble behind the active icon.
  */
 export const TabBar = ({ state, navigation }: BottomTabBarProps) => {
   const { t } = useLanguage();
@@ -45,14 +45,15 @@ export const TabBar = ({ state, navigation }: BottomTabBarProps) => {
             accessibilityLabel={label}
             accessibilityState={{ selected: focused }}
             onPress={onPress}
-            onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
-            style={({ pressed }) => [styles.pill, focused && styles.pillActive, pressed && styles.pillPressed]}
+            style={({ pressed }) => [styles.tab, pressed && styles.tabPressed]}
           >
-            <Ionicons
-              name={focused ? tab.active : tab.inactive}
-              size={ms(22)}
-              color={focused ? COLORS.white : COLORS.tabInactive}
-            />
+            <View style={[styles.iconPill, focused && styles.iconPillActive]}>
+              <Ionicons
+                name={focused ? tab.active : tab.inactive}
+                size={ms(21)}
+                color={focused ? COLORS.text : COLORS.textMuted}
+              />
+            </View>
             <GlobalText style={[styles.label, focused && styles.labelActive]} numberOfLines={1}>
               {label}
             </GlobalText>

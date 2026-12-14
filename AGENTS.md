@@ -57,7 +57,7 @@ plugins/                    # Local config plugins (Firebase notification-color 
 
 Conventions:
 - Components are PascalCase files with named exports (`export const HomeScreen`). Navigators/App use `export default`.
-- Branding matches the RoadLynk web apps (`../Road-Lynk/roadlynk-geo-matrix-client-pwa`): tokens in `constants/theme.ts` are its `globals.css` values; primary buttons use `ACCENT_GRADIENT`; screens use `ScreenHeader` (red eyebrow + title) over the `COLORS.bg` backdrop with white `Card`s.
+- Branding matches the RoadLynk web apps (`../Road-Lynk/roadlynk-geo-matrix-client-pwa`): tokens in `constants/theme.ts` are its `globals.css` values; primary buttons use `ACCENT_GRADIENT`; buttons are fully rounded (`BUTTON_RADIUS`); screens use `ScreenHeader` (small logo + large title) over the `COLORS.bg` backdrop with white `Card`s.
 - Styles go in `src/styles/...` as `export const styles = StyleSheet.create(...)`; use tokens from `constants/theme.ts`, and `rf/rw/rh` for sizes that should scale.
 - Tokens/secrets only via `utils/secureStorage.ts` (expo-secure-store); AsyncStorage is for non-sensitive data only.
 - Use `SafeAreaView` from `react-native-safe-area-context`, not from `react-native`.
@@ -66,7 +66,7 @@ Conventions:
 - Auth: `POST /api/auth/login` (`role: "DRIVER"`) returns a 2-hour access token + a refresh token. `api.ts` refreshes on 401 via `POST /api/auth/refresh-token` and retries; if that fails the driver is logged out. `POST /api/auth/logout` ends the session and deletes the push device. One session per driver: logging in on another phone ends this one. Errors are `{ error: { code, message } }`; use `getErrorCode` / `getErrorMessage` from `services/api.ts`.
 - Trip: `GET /api/driver-trip/active`, then `/:tripId/details` (dealer, truck location) and `/:tripId/route` (approved route), all with the driver's token (`services/trips.ts`).
 - Push: FCM via `@react-native-firebase/messaging` (`services/push.ts`, `hooks/usePushNotifications.ts`, background handler in `index.ts`). Token → `POST /api/driver-notifications/register`. Needs a development build and `google-services.json`; it is a no-op in Expo Go. Android channel `alerts` must match the server's `FCM_ANDROID_CHANNEL_ID`.
-- Distance alarm: a `bag_count_required` push, or an active trip with `thresholdAlertSent` and no `bagCountSubmittedAt`, rings the full-screen alarm. It is only a warning: there is no form, and once the driver closes it, it doesn't ring again for that trip (trip id kept in AsyncStorage).
+- Distance alarm: a `bag_count_required` push, or an active trip with `thresholdAlertSent` (whether or not unloading is completed), rings the full-screen alarm. It is only a warning: there is no form, and once the driver closes it, it doesn't ring again for that trip (trip id kept in AsyncStorage).
 - Unload bag: Profile → `UnloadBag` (`screens/trip/`), bag count + photo → `POST /api/driver-trip/:tripId/bag-count`.
 - Alarm: `services/alarm.ts` + `context/AlarmContext.tsx`; native side in `modules/trip-alarm` (max volume, looping alarm notification, show over the lock screen).
 

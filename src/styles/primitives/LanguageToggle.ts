@@ -20,7 +20,8 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: SPACING.sm,
-    borderRadius: BUTTON_RADIUS - 1,
+    borderRadius: BUTTON_RADIUS,
+    overflow: "hidden", // Android otherwise draws the fill with square corners
   },
   selectedOption: {
     backgroundColor: COLORS.primary,
