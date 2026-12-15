@@ -1,9 +1,9 @@
 import React, { useRef, useState } from "react";
-import { Image, TextInputInstance, View } from "react-native";
+import { TextInputInstance, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import IMAGES from "../../../constants/images";
+import { rw } from "../../../constants/responsive";
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import {
@@ -15,6 +15,7 @@ import { localizedErrorMessage } from "../../../utils/localizedErrorMessage";
 import type { TranslationKey } from "../../../i18n/translations";
 import { styles } from "../../../styles/auth/LoginScreen";
 import { GlobalText } from "../../GlobalText";
+import { BrandLogo } from "../../modules/BrandLogo";
 import { Button } from "../../primitives/Button";
 import { TextField } from "../../primitives/TextField";
 
@@ -72,12 +73,7 @@ export const LoginScreen = () => {
       >
         <View style={styles.main}>
           <View style={styles.hero}>
-            <Image
-              source={IMAGES.logo}
-              style={styles.logo}
-              resizeMode="contain"
-              accessibilityLabel="RoadLynk"
-            />
+            <BrandLogo width={rw(150)} />
             <View style={styles.brandAccent} />
           </View>
 

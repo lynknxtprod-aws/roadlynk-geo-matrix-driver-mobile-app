@@ -3,10 +3,8 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
-    "@expo-google-fonts/ibm-plex-sans": "^0.4.1",
+    "@expo-google-fonts/inter": "^0.4.3",
     "@expo-google-fonts/noto-sans-tamil": "^0.4.3",
-    "@expo-google-fonts/poppins": "^0.4.1",
-    "@expo-google-fonts/roboto": "^0.4.3",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-firebase/app": "^27.2.0",
@@ -56,7 +54,7 @@
     "android": "expo run:android",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/services/warRoomTrip.test.mjs src/services/unloading.test.mjs src/services/remainingDistance.test.mjs src/i18n/translations.test.mjs"
+    "test": "tsx --test src/services/warRoomTrip.test.mjs src/services/unloading.test.mjs src/services/remainingDistance.test.mjs src/services/photoUrl.test.mjs src/i18n/translations.test.mjs"
   },
   "private": true
 }

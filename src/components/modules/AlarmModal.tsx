@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ms } from '../../constants/responsive';
-import { ACCENT_GRADIENT, COLORS, SPACING } from '../../constants/theme';
+import { ALARM_GRADIENT, COLORS, SPACING } from '../../constants/theme';
 import { localizeKnownText } from '../../i18n/translations';
 import { useLanguage } from '../../context/LanguageContext';
 import { styles } from '../../styles/modules/AlarmModal';
@@ -20,7 +20,7 @@ interface AlarmModalProps {
 }
 
 /**
- * Full-screen ringing alarm: red backdrop edge to edge, content centred, Stop button at the bottom.
+ * Full-screen ringing alarm: dark navy backdrop with an amber icon, edge to edge, content centred, Stop button at the bottom.
  * Only the Stop button dismisses it (Android back is ignored, so it can't be closed by accident).
  */
 export const AlarmModal = ({ visible, title, message, onStop }: AlarmModalProps) => {
@@ -55,9 +55,9 @@ export const AlarmModal = ({ visible, title, message, onStop }: AlarmModalProps)
       onRequestClose={() => {}}
     >
       <LinearGradient
-        colors={ACCENT_GRADIENT.colors}
-        start={ACCENT_GRADIENT.start}
-        end={ACCENT_GRADIENT.end}
+        colors={ALARM_GRADIENT.colors}
+        start={ALARM_GRADIENT.start}
+        end={ALARM_GRADIENT.end}
         style={[
           styles.root,
           { paddingTop: insets.top + SPACING.xl, paddingBottom: insets.bottom + SPACING.xl },
@@ -69,7 +69,7 @@ export const AlarmModal = ({ visible, title, message, onStop }: AlarmModalProps)
             <Animated.View style={[styles.ring, { opacity: ringOpacity, transform: [{ scale: ringScale }] }]} />
             <View style={styles.iconCircle}>
               <Animated.View style={{ transform: [{ rotate }] }}>
-                <Ionicons name="alarm" size={ms(52)} color={COLORS.accent} />
+                <Ionicons name="alarm" size={ms(52)} color={COLORS.alarmDark} />
               </Animated.View>
             </View>
           </View>
@@ -81,7 +81,7 @@ export const AlarmModal = ({ visible, title, message, onStop }: AlarmModalProps)
           onPress={onStop}
           style={({ pressed }) => [styles.stopButton, pressed && styles.stopButtonPressed]}
         >
-          <Ionicons name="stop-circle" size={ms(24)} color={COLORS.accent} />
+          <Ionicons name="stop-circle" size={ms(24)} color={COLORS.alarmDark} />
           <GlobalText style={styles.stopLabel}>{t('alarm.stop')}</GlobalText>
         </Pressable>
       </LinearGradient>

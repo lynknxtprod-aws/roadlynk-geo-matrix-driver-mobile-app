@@ -1,7 +1,9 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleProp, ViewStyle } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
+import { ms } from '../../constants/responsive';
 import { ACCENT_GRADIENT, COLORS } from '../../constants/theme';
 import { styles } from '../../styles/primitives/Button';
 import { GlobalText } from '../GlobalText';
@@ -17,6 +19,8 @@ interface ButtonProps {
   title: string;
   onPress: () => void;
   variant?: ButtonVariant;
+  /** Optional icon before the title. */
+  icon?: React.ComponentProps<typeof Ionicons>['name'];
   loading?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -28,6 +32,7 @@ export const Button = ({
   title,
   onPress,
   variant = 'primary',
+  icon,
   loading = false,
   disabled = false,
   style,
@@ -60,14 +65,17 @@ export const Button = ({
       {loading ? (
         <ActivityIndicator color={lightText ? COLORS.textOnAccent : COLORS.text} />
       ) : (
-        <GlobalText
-          style={[
-            styles.title,
-            !lightText && styles.titleDark,
-            variant === 'ghost' && styles.titleGhost,
-          ]}>
-          {title}
-        </GlobalText>
+        <>
+          {icon && <Ionicons name={icon} size={ms(18)} color={lightText ? COLORS.textOnAccent : COLORS.text} />}
+          <GlobalText
+            style={[
+              styles.title,
+              !lightText && styles.titleDark,
+              variant === 'ghost' && styles.titleGhost,
+            ]}>
+            {title}
+          </GlobalText>
+        </>
       )}
     </Pressable>
   );

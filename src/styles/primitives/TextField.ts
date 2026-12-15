@@ -6,6 +6,7 @@ import {
   FONTS,
   FONT_SIZE,
   SPACING,
+  TABULAR_NUMS,
 } from "../../constants/theme";
 import { ms } from '../../constants/responsive';
 
@@ -42,6 +43,9 @@ export const styles = StyleSheet.create({
   inputRowFocused: {
     borderColor: COLORS.accent,
   },
+  inputRowFocusedDark: {
+    borderColor: COLORS.primary,
+  },
   inputRowError: {
     borderColor: COLORS.destructive,
   },
@@ -60,6 +64,7 @@ export const styles = StyleSheet.create({
     fontSize: FONT_SIZE.md,
     fontFamily: FONTS.regular,
     color: COLORS.text,
+    ...TABULAR_NUMS,
   },
   prefix: {
     fontSize: FONT_SIZE.md,
@@ -72,6 +77,11 @@ export const styles = StyleSheet.create({
     paddingRight: SPACING.md,
     borderRightWidth: StyleSheet.hairlineWidth,
     borderRightColor: COLORS.border,
+  },
+  suffix: {
+    fontSize: FONT_SIZE.xs,
+    fontFamily: FONTS.medium,
+    color: COLORS.textMuted,
   },
   error: {
     fontSize: FONT_SIZE.xs,

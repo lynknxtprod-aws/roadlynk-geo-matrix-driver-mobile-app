@@ -4,11 +4,11 @@ import { StatusBar } from 'expo-status-bar';
 import * as ExpoSplashScreen from 'expo-splash-screen';
 import {
   useFonts,
-  Roboto_400Regular,
-  Roboto_500Medium,
-  Roboto_600SemiBold,
-  Roboto_700Bold,
-} from '@expo-google-fonts/roboto';
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from '@expo-google-fonts/inter';
 import {
   NotoSansTamil_400Regular,
   NotoSansTamil_500Medium,
@@ -47,10 +47,10 @@ export default function App() {
 
   // Keys are the family names used in FONTS (constants/theme.ts).
   const [fontsLoaded, fontError] = useFonts({
-    'Roboto-Regular': Roboto_400Regular,
-    'Roboto-Medium': Roboto_500Medium,
-    'Roboto-SemiBold': Roboto_600SemiBold,
-    'Roboto-Bold': Roboto_700Bold,
+    'Inter-Regular': Inter_400Regular,
+    'Inter-Medium': Inter_500Medium,
+    'Inter-SemiBold': Inter_600SemiBold,
+    'Inter-Bold': Inter_700Bold,
     'NotoSansTamil-Regular': NotoSansTamil_400Regular,
     'NotoSansTamil-Medium': NotoSansTamil_500Medium,
     'NotoSansTamil-SemiBold': NotoSansTamil_600SemiBold,

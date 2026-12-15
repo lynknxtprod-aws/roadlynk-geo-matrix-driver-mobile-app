@@ -18,8 +18,8 @@ const TABS: Record<string, { label: 'tabs.home' | 'tabs.profile'; active: IconNa
 };
 
 /**
- * WhatsApp-style bottom navigation: soft grey bar, icon above its label,
- * and a white bubble behind the active icon.
+ * WhatsApp-style bottom navigation: white bar, icon above its label,
+ * and a light grey bubble behind the active icon.
  */
 export const TabBar = ({ state, navigation }: BottomTabBarProps) => {
   const { t } = useLanguage();

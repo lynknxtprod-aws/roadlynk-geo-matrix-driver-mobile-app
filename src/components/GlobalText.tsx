@@ -11,7 +11,7 @@ const HAS_TAMIL = /[஀-௿]/;
 /** A run of Tamil words (spaces between Tamil words stay inside the run). */
 const TAMIL_RUN = /([஀-௿]+(?:\s+[஀-௿]+)*)/;
 
-/** The Noto Sans Tamil file that matches the weight of the Roboto family (or explicit fontWeight) in use. */
+/** The Noto Sans Tamil file that matches the weight of the Inter family (or explicit fontWeight) in use. */
 const tamilFamilyFor = (style: TextStyle | null | undefined) => {
   const byFamily = style?.fontFamily && TAMIL_FONTS[style.fontFamily as keyof typeof TAMIL_FONTS];
   if (byFamily) return byFamily;
@@ -31,7 +31,7 @@ const tamilFamilyFor = (style: TextStyle | null | undefined) => {
 };
 
 /**
- * Use instead of <Text>. Latin letters and digits use Roboto; Tamil characters use Noto Sans Tamil
+ * Use instead of <Text>. Latin letters and digits use Inter (equal-width digits); Tamil characters use Noto Sans Tamil
  * at the same weight and 0.85 of the size (TAMIL_FONT_SCALE), because its letters look bigger;
  * this way mixed text ("128.6 கி.மீ") looks the same in both languages.
  */

@@ -1,35 +1,41 @@
 import { StyleSheet } from "react-native";
 
-import { COLORS, FONTS, FONT_SIZE, SPACING, BUTTON_RADIUS } from "../../constants/theme";
-import { ms } from '../../constants/responsive';
+import { BUTTON_RADIUS, COLORS, FONTS } from "../../constants/theme";
+import { ms, rf } from "../../constants/responsive";
+
+const INSET = ms(4);
 
 export const styles = StyleSheet.create({
   container: {
+    width: ms(146),
     flexDirection: "row",
     alignItems: "center",
-    padding: 3,
-    gap: 2,
+    padding: INSET,
     borderRadius: BUTTON_RADIUS,
     borderWidth: 1,
     borderColor: COLORS.border,
-    backgroundColor: COLORS.secondary,
+    backgroundColor: COLORS.muted,
   },
-  option: {
-    minHeight: ms(34),
-    minWidth: ms(44),
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: SPACING.sm,
+  // Its width (one option) is measured in the component.
+  pill: {
+    position: "absolute",
+    top: INSET,
+    bottom: INSET,
+    left: INSET,
     borderRadius: BUTTON_RADIUS,
     overflow: "hidden", // Android otherwise draws the fill with square corners
-  },
-  selectedOption: {
     backgroundColor: COLORS.primary,
+  },
+  option: {
+    flex: 1,
+    minHeight: ms(30),
+    alignItems: "center",
+    justifyContent: "center",
   },
   label: {
     color: COLORS.textMuted,
-    fontSize: FONT_SIZE.xs,
-    fontFamily: FONTS.medium,
+    fontSize: rf(13),
+    fontFamily: FONTS.semiBold,
   },
   selectedLabel: {
     color: COLORS.textOnPrimary,

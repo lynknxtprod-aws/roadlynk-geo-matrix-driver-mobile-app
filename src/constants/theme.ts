@@ -1,3 +1,5 @@
+import type { TextStyle } from 'react-native';
+
 import { ms, rf } from './responsive';
 
 /**
@@ -39,12 +41,18 @@ export const COLORS = {
   success: '#059669', // emerald-600
   successStrong: '#047857', // emerald-700: green text and icons
   successSoft: '#ECFDF5', // emerald-50
+  successRing: '#A7F3D0', // emerald-200: border around successSoft
   warning: '#D97706',
+  warningStrong: '#B45309', // amber-700: amber text
   warningSoft: '#FFFBEB', // amber-50
   info: '#2563EB',
 
+  alarm: '#FBBF24', // alarm screen: amber (warning) icon and ring on the dark backdrop
+  alarmDark: '#0F172A', // alarm screen: dark navy icon and button text
+
   white: '#FFFFFF',
-  tabBar: '#ECEEF1', // bottom tab bar: soft grey, so the white bubble behind the active icon shows
+  backdrop: 'rgba(24, 24, 27, 0.45)', // dims the page behind a bottom sheet
+  tabBubble: '#F1F2F4', // bubble behind the active tab icon, on the white bar
   tooltip: '#1E293B', // Home factory/dealer name tooltip: slate navy
   tooltipMuted: '#CBD5E1', // secondary text on the navy tooltip
 } as const;
@@ -54,6 +62,13 @@ export const ACCENT_GRADIENT = {
   colors: ['#ED322F', '#C2152F'] as const,
   start: { x: 0, y: 0 },
   end: { x: 1, y: 1 }, // 135deg
+};
+
+/** Alarm screen backdrop: dark navy, top to bottom. Separate from the red button gradient. */
+export const ALARM_GRADIENT = {
+  colors: ['#1E293B', '#0B1120'] as const,
+  start: { x: 0, y: 0 },
+  end: { x: 0, y: 1 },
 };
 
 /** Spacing scales with screen width (see ms in responsive.ts), so layouts keep their proportions on every phone. */
@@ -98,18 +113,21 @@ export const FONT_SIZE = {
 export const ICON_BUTTON = ms(46);
 
 /**
- * Roboto (the font of YouTube's app UI), bundled so text looks the same on every phone,
+ * Inter for English and numbers, bundled so text looks the same on every phone,
  * including brands that replace the system font. Loaded in App.tsx; names match those keys.
  * Tamil characters use Noto Sans Tamil at the matching weight (TAMIL_FONTS, applied by GlobalText).
  */
 export const FONTS = {
-  regular: 'Roboto-Regular',
-  medium: 'Roboto-Medium',
-  semiBold: 'Roboto-SemiBold',
-  bold: 'Roboto-Bold',
+  regular: 'Inter-Regular',
+  medium: 'Inter-Medium',
+  semiBold: 'Inter-SemiBold',
+  bold: 'Inter-Bold',
 } as const;
 
-/** Noto Sans Tamil family for each Roboto family, so Tamil and English text have the same weight. */
+/** Digits of equal width, so counts line up and don't shift as they change. Already set by GlobalText and TextField. */
+export const TABULAR_NUMS: TextStyle = { fontVariant: ['tabular-nums'] };
+
+/** Noto Sans Tamil family for each Inter family, so Tamil and English text have the same weight. */
 export const TAMIL_FONTS = {
   [FONTS.regular]: 'NotoSansTamil-Regular',
   [FONTS.medium]: 'NotoSansTamil-Medium',

@@ -1,8 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { COLORS, FONT_SIZE, SPACING, BUTTON_RADIUS } from '../../constants/theme';
-import { LOGO_ASPECT } from '../../constants/images';
-import { ms, rw } from '../../constants/responsive';
+import { ms } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -22,11 +21,7 @@ export const styles = StyleSheet.create({
   },
   hero: {
     alignItems: 'center',
-  },
-  logo: {
-    width: rw(116),
-    height: rw(116) / LOGO_ASPECT,
-    marginBottom: SPACING.md,
+    gap: SPACING.md,
   },
   brandAccent: {
     width: ms(28),

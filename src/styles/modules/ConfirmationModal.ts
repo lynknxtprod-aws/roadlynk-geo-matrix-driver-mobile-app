@@ -1,58 +1,48 @@
 import { StyleSheet } from 'react-native';
 
 import { ms, rf } from '../../constants/responsive';
-import { COLORS, FONTS, FONT_SIZE, SPACING } from '../../constants/theme';
-
-const ICON_CIRCLE = ms(104);
+import { BORDER_RADIUS, COLORS, FONTS, SPACING } from '../../constants/theme';
 
 export const styles = StyleSheet.create({
-  // Fills the whole screen; top/bottom padding (safe area) is added in the component.
-  root: {
-    flex: 1,
-    backgroundColor: COLORS.bg,
-    paddingHorizontal: SPACING['2xl'],
-  },
-  // Takes all space above the buttons and centres the icon + text in it.
   content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: SPACING.md,
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
+    marginBottom: SPACING.xl,
   },
-  iconCircle: {
-    width: ICON_CIRCLE,
-    height: ICON_CIRCLE,
-    borderRadius: ICON_CIRCLE / 2,
-    backgroundColor: COLORS.secondary,
+  iconBox: {
+    width: ms(44),
+    height: ms(44),
+    borderRadius: BORDER_RADIUS.xl,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: SPACING.md,
+    backgroundColor: COLORS.secondary,
   },
-  iconCircleDestructive: {
-    backgroundColor: COLORS.destructiveSoft,
+  iconBoxDestructive: {
+    backgroundColor: COLORS.accentSoft,
+  },
+  text: {
+    flex: 1,
+    gap: SPACING.xs,
   },
   title: {
-    fontSize: FONT_SIZE.xl,
-    lineHeight: rf(32),
+    fontSize: rf(17),
+    lineHeight: rf(24),
     fontFamily: FONTS.bold,
-    textAlign: 'center',
   },
   message: {
-    fontSize: FONT_SIZE.md,
-    lineHeight: rf(24),
+    fontSize: rf(14),
+    lineHeight: rf(21),
     color: COLORS.textMuted,
-    textAlign: 'center',
   },
   actions: {
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
+    flexDirection: 'row',
     gap: SPACING.md,
   },
   action: {
-    alignSelf: 'stretch',
+    flex: 1,
+    paddingHorizontal: SPACING.sm,
+    borderRadius: BORDER_RADIUS.md,
   },
 });

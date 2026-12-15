@@ -32,13 +32,13 @@ export const styles = StyleSheet.create({
   ring: {
     ...StyleSheet.absoluteFill,
     borderRadius: RING / 2,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.alarm,
   },
   iconCircle: {
     width: ICON_CIRCLE,
     height: ICON_CIRCLE,
     borderRadius: ICON_CIRCLE / 2,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.alarm,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 8,
@@ -76,7 +76,7 @@ export const styles = StyleSheet.create({
   stopLabel: {
     fontFamily: FONTS.bold,
     fontSize: FONT_SIZE.lg,
-    color: COLORS.accent,
+    color: COLORS.alarmDark,
     textAlign: 'center',
     flexShrink: 1,
   },

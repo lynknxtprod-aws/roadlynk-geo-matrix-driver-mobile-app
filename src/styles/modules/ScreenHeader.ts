@@ -1,11 +1,16 @@
 import { StyleSheet } from 'react-native';
 
-import { COLORS, FONTS, SPACING } from '../../constants/theme';
+import { LOGO_ASPECT } from '../../constants/images';
 import { ms, rf } from '../../constants/responsive';
+import { COLORS, FONTS, SPACING } from '../../constants/theme';
+
+const LOGO_WIDTH = ms(68);
 
 export const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.bg,
+    backgroundColor: COLORS.card,
+    borderBottomWidth: 1,
+    borderColor: COLORS.border,
   },
   row: {
     minHeight: ms(64),
@@ -14,33 +19,24 @@ export const styles = StyleSheet.create({
     gap: SPACING.md,
     paddingHorizontal: SPACING.xl,
   },
-  brand: {
+  logo: {
+    width: LOGO_WIDTH,
+    height: LOGO_WIDTH / LOGO_ASPECT,
+  },
+  titles: {
     flex: 1,
     minWidth: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
   },
-  logo: {
-    width: ms(44),
-    height: ms(38),
-  },
-  logoButton: {
-    width: ms(44),
-    height: ms(38),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
+  appName: {
+    fontFamily: FONTS.bold,
+    fontSize: rf(17),
+    lineHeight: rf(22),
+    fontVariant: [], // tabular digits also widen the hyphen in "RoadLynk-Driver"
   },
   title: {
-    flexShrink: 1,
-    fontFamily: FONTS.bold,
-    fontSize: rf(22),
-    lineHeight: rf(30),
-    color: COLORS.text,
+    fontFamily: FONTS.medium,
+    fontSize: rf(12),
+    lineHeight: rf(17),
+    color: COLORS.textMuted,
   },
 });

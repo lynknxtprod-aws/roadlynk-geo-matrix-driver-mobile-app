@@ -6,6 +6,8 @@ import { ms } from '../../constants/responsive';
 export const styles = StyleSheet.create({
   button: {
     height: ms(50),
+    flexDirection: 'row',
+    gap: SPACING.sm,
     borderRadius: BUTTON_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',

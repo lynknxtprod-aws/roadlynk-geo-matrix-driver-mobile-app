@@ -1,10 +1,9 @@
-import React, { useCallback, useState } from 'react';
-import { BackHandler, Image, Linking, View } from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
+import { BackHandler, Image, Linking, Pressable, ScrollView, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { ms } from '../../../constants/responsive';
 import { COLORS } from '../../../constants/theme';
@@ -12,33 +11,42 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import type { TranslationKey } from '../../../i18n/translations';
 import type { RootStackParamList } from '../../../navigation/MainNavigator';
-import { PhotoUploadNotConfiguredError, uploadUnloadPhoto } from '../../../services/photoUpload';
+import { type LocalPhoto, PhotoUrlMissingError, uploadUnloadPhoto } from '../../../services/photoUpload';
 import { getLastTruckPosition, submitUnloadRecord } from '../../../services/trips';
 import { styles } from '../../../styles/trip/UnloadBagScreen';
 import { localizedErrorMessage } from '../../../utils/localizedErrorMessage';
 import { GlobalText } from '../../GlobalText';
-import { ScreenHeader } from '../../modules/ScreenHeader';
+import { BottomSheet } from '../../modules/BottomSheet';
 import { Button } from '../../primitives/Button';
 import { TextField } from '../../primitives/TextField';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'UnloadBag'>;
 
 /**
- * Unloading entry, opened from Profile at any time: bag count + a camera photo.
+ * Unloading entry sheet, opened from Profile at any time: bag count + a camera photo.
  * The location sent is the truck's last reported position, never the phone's.
  */
 export const UnloadBagScreen = ({ navigation, route }: Props) => {
-  const { tripId, truckNumber, lastPosition } = route.params;
+  const { tripId, total, remaining, lastPosition } = route.params;
   const { showToast } = useToast();
   const { language, t } = useLanguage();
 
   const [count, setCount] = useState('');
   const [countError, setCountError] = useState<string | undefined>();
-  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<LocalPhoto | null>(null);
+  // The photo already uploaded, so trying again after a failed submit doesn't upload it twice.
+  const uploaded = useRef<{ uri: string; url: string } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [cameraBlocked, setCameraBlocked] = useState(false);
   const [isOpeningCamera, setIsOpeningCamera] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const formatCount = (value: number) => value.toLocaleString(language === 'ta' ? 'ta-IN' : 'en-IN');
+
+  const changeCount = (value: string) => {
+    setCount(value);
+    setCountError(undefined);
+  };
 
   // Back closes the form, except while an entry is being sent.
   useFocusEffect(
@@ -62,7 +70,10 @@ export const UnloadBagScreen = ({ navigation, route }: Props) => {
       }
       const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.6 });
       // Cancelling a retake keeps the photo already taken.
-      if (!result.canceled) setPhotoUri(result.assets[0].uri);
+      if (!result.canceled) {
+        const { uri, mimeType, fileName } = result.assets[0];
+        setPhoto({ uri, mimeType, fileName });
+      }
     } catch {
       setFormError(t('unload.cameraError'));
     } finally {
@@ -78,7 +89,11 @@ export const UnloadBagScreen = ({ navigation, route }: Props) => {
       setCountError(t('unload.invalidCount'));
       return;
     }
-    if (!photoUri) {
+    if (remaining !== null && bagsUnloaded > remaining) {
+      setCountError(t('unload.exceedsRemaining'));
+      return;
+    }
+    if (!photo) {
       setFormError(t('unload.photoRequired'));
       return;
     }
@@ -92,95 +107,113 @@ export const UnloadBagScreen = ({ navigation, route }: Props) => {
         fail('unload.locationMissing');
         return;
       }
-      const imageUrl = await uploadUnloadPhoto(photoUri);
+      if (uploaded.current?.uri !== photo.uri) {
+        try {
+          uploaded.current = { uri: photo.uri, url: await uploadUnloadPhoto(photo) };
+        } catch (e) {
+          if (e instanceof PhotoUrlMissingError) fail('unload.photoUploadError');
+          else setFormError(localizedErrorMessage(e, language, 'unload.photoUploadError'));
+          return;
+        }
+      }
+      const imageUrl = uploaded.current.url;
       await submitUnloadRecord(tripId, { bagsUnloaded, imageUrl, location });
       showToast({ type: 'success', title: t('unload.sentTitle'), message: t('unload.sentMessage') });
       navigation.goBack();
     } catch (e) {
-      if (e instanceof PhotoUploadNotConfiguredError) fail('unload.uploadUnavailable');
-      else setFormError(localizedErrorMessage(e, language, 'unload.submitError'));
+      setFormError(localizedErrorMessage(e, language, 'unload.submitError'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <View style={styles.root}>
-      <ScreenHeader title={t('unload.title')} />
-      <KeyboardAwareScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        bottomOffset={24}>
-        <View style={styles.form}>
-          <View style={styles.intro}>
-            <View style={styles.iconChip}>
-              <Ionicons name="cube-outline" size={ms(36)} color={COLORS.accent} />
-            </View>
-            <View style={styles.introText}>
-              <GlobalText style={styles.title}>{t('unload.question')}</GlobalText>
-              {!!truckNumber && (
-                <GlobalText style={styles.subtitle}>{t('bag.truck', { number: truckNumber })}</GlobalText>
-              )}
-            </View>
-          </View>
-
-          <TextField
-            label={t('unload.numberLabel')}
-            value={count}
-            onChangeText={(text) => {
-              setCount(text.replace(/\D/g, ''));
-              if (countError) setCountError(undefined);
-            }}
-            error={countError}
-            keyboardType="number-pad"
-            maxLength={6}
-            returnKeyType="done"
-            editable={!isSubmitting}
-          />
-
-          <View style={styles.photoSection}>
-            <GlobalText style={styles.photoLabel}>{t('unload.photoLabel')}</GlobalText>
-            {!!photoUri && (
-              <Image
-                source={{ uri: photoUri }}
-                style={styles.photo}
-                resizeMode="cover"
-                accessibilityLabel={t('unload.photoLabel')}
-              />
-            )}
-            <Button
-              title={t(photoUri ? 'unload.retake' : 'unload.takePhoto')}
-              variant="secondary"
-              onPress={takePhoto}
-              loading={isOpeningCamera}
-              disabled={isSubmitting}
-            />
-          </View>
-
-          {!!formError && (
-            <GlobalText accessibilityRole="alert" style={styles.formError}>
-              {formError}
+    <BottomSheet onClose={() => navigation.goBack()} locked={isSubmitting}>
+      <View style={styles.header}>
+        <View style={styles.headerText}>
+          <GlobalText style={styles.title} accessibilityRole="header">
+            {t('unload.open')}
+          </GlobalText>
+          {total !== null && remaining !== null && (
+            <GlobalText style={styles.subtitle}>
+              {t('unload.remainingOf', { remaining: formatCount(remaining), total: formatCount(total) })}
             </GlobalText>
           )}
-          {cameraBlocked && (
-            <Button
-              title={t('unload.openSettings')}
-              variant="secondary"
-              onPress={() => void Linking.openSettings()}
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+          disabled={isSubmitting}
+          onPress={() => navigation.goBack()}
+          hitSlop={8}
+          style={({ pressed }) => [styles.closeButton, pressed && styles.pressed]}>
+          <Ionicons name="close" size={ms(18)} color={COLORS.textMuted} />
+        </Pressable>
+      </View>
+
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.form}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
+        <TextField
+          label={t('unload.numberLabel')}
+          value={count}
+          onChangeText={(text) => changeCount(text.replace(/\D/g, ''))}
+          error={countError}
+          suffix={remaining === null ? undefined : t('unload.max', { count: formatCount(remaining) })}
+          placeholder="0"
+          darkFocus
+          keyboardType="number-pad"
+          maxLength={6}
+          returnKeyType="done"
+          editable={!isSubmitting}
+          style={styles.countInput}
+        />
+
+        <View style={styles.photoSection}>
+          <GlobalText style={styles.photoLabel}>{t('unload.photoLabel')}</GlobalText>
+          {!!photo && (
+            <Image
+              source={{ uri: photo.uri }}
+              style={styles.photo}
+              resizeMode="cover"
+              accessibilityLabel={t('unload.photoLabel')}
             />
           )}
-
-          <View style={styles.actions}>
-            <Button title={t('unload.submit')} onPress={handleSubmit} loading={isSubmitting} />
-            <Button
-              title={t('common.cancel')}
-              variant="ghost"
-              onPress={() => navigation.goBack()}
-              disabled={isSubmitting}
-            />
-          </View>
+          <Button
+            title={t(photo ? 'unload.retake' : 'unload.takePhoto')}
+            icon="camera-outline"
+            variant="secondary"
+            onPress={takePhoto}
+            loading={isOpeningCamera}
+            disabled={isSubmitting}
+            style={styles.button}
+          />
         </View>
-      </KeyboardAwareScrollView>
-    </View>
+
+        {!!formError && (
+          <GlobalText accessibilityRole="alert" style={styles.formError}>
+            {formError}
+          </GlobalText>
+        )}
+        {cameraBlocked && (
+          <Button
+            title={t('unload.openSettings')}
+            variant="secondary"
+            onPress={() => void Linking.openSettings()}
+            style={styles.button}
+          />
+        )}
+      </ScrollView>
+
+      <Button
+        title={t('unload.submit')}
+        variant="dark"
+        onPress={handleSubmit}
+        loading={isSubmitting}
+        style={styles.confirm}
+      />
+    </BottomSheet>
   );
 };

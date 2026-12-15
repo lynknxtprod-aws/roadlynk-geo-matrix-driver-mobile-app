@@ -12,7 +12,11 @@ type TextFieldProps = TextInputProps & {
   label: string;
   error?: string;
   prefix?: string;
+  /** Small grey hint at the end of the field, e.g. the highest allowed number. */
+  suffix?: string;
   appearance?: 'outlined' | 'filled';
+  /** Dark focus border instead of the red one. */
+  darkFocus?: boolean;
   /** Renders a Show/Hide toggle and masks the value. */
   isPassword?: boolean;
   ref?: Ref<TextInputInstance>;
@@ -22,8 +26,10 @@ export const TextField = ({
   label,
   error,
   prefix,
+  suffix,
   appearance = 'outlined',
   isPassword = false,
+  darkFocus = false,
   style,
   ref,
   ...inputProps
@@ -36,12 +42,12 @@ export const TextField = ({
   return (
     <View style={styles.container}>
       <GlobalText style={styles.label}>{label}</GlobalText>
-      <View style={[styles.ring, isFocused && !error && styles.ringFocused]}>
+      <View style={[styles.ring, isFocused && !error && !darkFocus && styles.ringFocused]}>
       <View
         style={[
           styles.inputRow,
           appearance === 'filled' && styles.inputRowFilled,
-          isFocused && styles.inputRowFocused,
+          isFocused && (darkFocus ? styles.inputRowFocusedDark : styles.inputRowFocused),
           isFocused && appearance === 'filled' && styles.inputRowFilledFocused,
           !!error && styles.inputRowError,
         ]}>
@@ -67,6 +73,7 @@ export const TextField = ({
             inputProps.onBlur?.(e);
           }}
         />
+        {!!suffix && <GlobalText style={styles.suffix}>{suffix}</GlobalText>}
         {isPassword && (
           <Pressable
             accessibilityRole="button"

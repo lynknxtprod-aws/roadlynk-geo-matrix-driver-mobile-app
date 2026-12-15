@@ -1,75 +1,78 @@
 import { StyleSheet } from 'react-native';
 
 import { ms, rf } from '../../constants/responsive';
-import { COLORS, FONTS, FONT_SIZE, SPACING, BORDER_RADIUS } from '../../constants/theme';
-
-const ICON_CHIP = ms(84);
+import { BORDER_RADIUS, COLORS, FONTS, FONT_SIZE, SPACING } from '../../constants/theme';
 
 export const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: COLORS.bg,
-  },
-  // flexGrow + center keeps the form in the middle of the screen on every phone height.
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: SPACING.xl,
-    paddingVertical: SPACING['2xl'],
-  },
-  form: {
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
-    gap: SPACING.xl,
-  },
-  intro: {
-    alignItems: 'center',
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: SPACING.md,
+    marginBottom: SPACING.lg,
   },
-  iconChip: {
-    width: ICON_CHIP,
-    height: ICON_CHIP,
-    borderRadius: ICON_CHIP / 2,
-    backgroundColor: COLORS.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: SPACING.xs,
-  },
-  introText: {
-    alignItems: 'center',
-    gap: SPACING.xs,
+  headerText: {
+    flex: 1,
+    gap: 2,
   },
   title: {
-    fontSize: FONT_SIZE.xl,
-    lineHeight: rf(32),
+    fontSize: rf(17),
+    lineHeight: rf(24),
     fontFamily: FONTS.bold,
-    textAlign: 'center',
   },
   subtitle: {
-    fontSize: FONT_SIZE.md,
+    fontSize: rf(13),
     color: COLORS.textMuted,
-    textAlign: 'center',
   },
-  formError: {
-    fontSize: FONT_SIZE.sm,
-    color: COLORS.destructive,
+  closeButton: {
+    width: ms(32),
+    height: ms(32),
+    borderRadius: ms(16),
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.muted,
+  },
+  // Lets the sheet shrink and scroll when the keyboard is open.
+  scroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+    marginHorizontal: -SPACING.xs,
+  },
+  // Room for the input's focus ring, which is drawn outside its box.
+  form: {
+    gap: SPACING.lg,
+    padding: SPACING.xs,
+  },
+  countInput: {
+    fontSize: rf(18),
+    fontFamily: FONTS.bold,
+  },
+  pressed: {
+    opacity: 0.6,
   },
   photoSection: {
     gap: SPACING.sm,
   },
   photoLabel: {
-    fontSize: FONT_SIZE.sm,
-    fontFamily: FONTS.medium,
-    color: COLORS.text,
+    fontSize: FONT_SIZE.xs,
+    fontFamily: FONTS.semiBold,
+    color: COLORS.textMuted,
   },
   photo: {
     width: '100%',
-    height: ms(220),
-    borderRadius: BORDER_RADIUS.lg,
+    height: ms(150),
+    borderRadius: BORDER_RADIUS.md,
     backgroundColor: COLORS.muted,
   },
-  actions: {
-    gap: SPACING.sm,
+  button: {
+    borderRadius: BORDER_RADIUS.md,
+  },
+  formError: {
+    fontSize: FONT_SIZE.sm,
+    color: COLORS.destructive,
+  },
+  confirm: {
+    marginTop: SPACING.lg,
+    borderRadius: BORDER_RADIUS.md,
   },
 });

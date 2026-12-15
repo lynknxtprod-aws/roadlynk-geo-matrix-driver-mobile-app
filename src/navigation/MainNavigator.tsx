@@ -20,10 +20,14 @@ import { TabBar } from '../components/modules/TabBar';
 export type RootStackParamList = {
   Auth: undefined;
   Main: undefined;
-  /** Unloading entry (count + photo), opened from Profile. lastPosition = truck position known so far. */
+  /**
+   * Unloading entry sheet (count + photo), opened from Profile. lastPosition = truck position known so far;
+   * total and remaining are bag counts, null when the trip has no bag count.
+   */
   UnloadBag: {
     tripId: string;
-    truckNumber?: string;
+    total: number | null;
+    remaining: number | null;
     lastPosition: LatLng | null;
   };
 };
@@ -86,7 +90,11 @@ const AppNavigator = () => {
             <RootStack.Screen
               name="UnloadBag"
               component={UnloadBagScreen}
-              options={{ animation: 'slide_from_bottom' }}
+              options={{
+                presentation: 'transparentModal',
+                animation: 'fade',
+                contentStyle: { backgroundColor: 'transparent' },
+              }}
             />
           </>
         ) : (

@@ -39,7 +39,7 @@ App.tsx                     # Providers: ErrorBoundary > GestureHandler > Keyboa
 src/
   navigation/MainNavigator.tsx
   components/
-    GlobalText.tsx          # Use instead of <Text> (applies IBM Plex Sans)
+    GlobalText.tsx          # Use instead of <Text> (applies Inter with tabular digits; Noto Sans Tamil for Tamil)
     ErrorBoundary.tsx
     primitives/             # Generic building blocks (Button, TextField)
     modules/                # Composite pieces: modals, sheets, cards (ConfirmationModal)
@@ -57,7 +57,7 @@ plugins/                    # Local config plugins (Firebase notification-color 
 
 Conventions:
 - Components are PascalCase files with named exports (`export const HomeScreen`). Navigators/App use `export default`.
-- Branding matches the RoadLynk web apps (`../Road-Lynk/roadlynk-geo-matrix-client-pwa`): tokens in `constants/theme.ts` are its `globals.css` values; primary buttons use `ACCENT_GRADIENT`; buttons are fully rounded (`BUTTON_RADIUS`); screens use `ScreenHeader` (small logo + large title) over the `COLORS.bg` backdrop with white `Card`s.
+- Branding matches the RoadLynk web apps (`../Road-Lynk/roadlynk-geo-matrix-client-pwa`): tokens in `constants/theme.ts` are its `globals.css` values; primary buttons use `ACCENT_GRADIENT`; buttons are fully rounded (`BUTTON_RADIUS`); screens use `ScreenHeader` (white, logo left, then "RoadLynk-Driver" with the page title under it) over the `COLORS.bg` backdrop with white `Card`s.
 - Styles go in `src/styles/...` as `export const styles = StyleSheet.create(...)`; use tokens from `constants/theme.ts`, and `rf/rw/rh` for sizes that should scale.
 - Tokens/secrets only via `utils/secureStorage.ts` (expo-secure-store); AsyncStorage is for non-sensitive data only.
 - Use `SafeAreaView` from `react-native-safe-area-context`, not from `react-native`.
@@ -67,7 +67,8 @@ Conventions:
 - Trip: `GET /api/driver-trip/active`, then `/:tripId/details` (dealer, truck location) and `/:tripId/route` (approved route), all with the driver's token (`services/trips.ts`).
 - Push: FCM via `@react-native-firebase/messaging` (`services/push.ts`, `hooks/usePushNotifications.ts`, background handler in `index.ts`). Token → `POST /api/driver-notifications/register`. Needs a development build and `google-services.json`; it is a no-op in Expo Go. Android channel `alerts` must match the server's `FCM_ANDROID_CHANNEL_ID`.
 - Distance alarm: a `bag_count_required` push, or an active trip with `thresholdAlertSent` (whether or not unloading is completed), rings the full-screen alarm. It is only a warning: there is no form, and once the driver closes it, it doesn't ring again for that trip (trip id kept in AsyncStorage).
-- Unload bag: Profile → `UnloadBag` (`screens/trip/`), bag count + photo → `POST /api/driver-trip/:tripId/bag-count`.
+- Sheets: `modules/BottomSheet`, used by `ConfirmationModal` and `UnloadBag`.
+- Unload bag: Profile → `UnloadBag` sheet (`screens/trip/`, transparent modal), bag count + camera photo. The photo goes to `POST /api/uploads/photos` (multipart, field `photos`, `services/photoUpload.ts`); the URL it returns is sent as `imageUrl` with the count to `POST /api/driver-trip/:tripId/bag-count`.
 - Alarm: `services/alarm.ts` + `context/AlarmContext.tsx`; native side in `modules/trip-alarm` (max volume, looping alarm notification, show over the lock screen).
 
 ## Building with EAS

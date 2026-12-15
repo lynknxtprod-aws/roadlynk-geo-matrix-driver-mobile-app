@@ -1,8 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { COLORS, EYEBROW } from '../../constants/theme';
-import { LOGO_ASPECT } from '../../constants/images';
-import { SCREEN_HEIGHT, rf, rh, rw } from '../../constants/responsive';
+import { SCREEN_HEIGHT, rf, rh } from '../../constants/responsive';
 
 export const styles = StyleSheet.create({
   root: {
@@ -15,14 +14,10 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: -(SCREEN_HEIGHT * 0.04),
   },
-  logo: {
-    width: rw(200),
-    height: rw(200) / LOGO_ASPECT,
-  },
   tagline: {
     ...EYEBROW,
     fontSize: rf(13),
-    marginTop: rh(14),
+    marginTop: rh(6),
   },
   loader: {
     position: 'absolute',

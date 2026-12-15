@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Animated, Image } from 'react-native';
+import { ActivityIndicator, Animated } from 'react-native';
 
 import { COLORS } from '../../../constants/theme';
 import { useLanguage } from '../../../context/LanguageContext';
-import IMAGES from '../../../constants/images';
+import { rw } from '../../../constants/responsive';
 import { styles } from '../../../styles/auth/SplashScreen';
 import { GlobalText } from '../../GlobalText';
+import { BrandLogo } from '../../modules/BrandLogo';
 
 /** Shown while fonts load and the saved session is restored. */
 export const SplashScreen = () => {
@@ -23,7 +24,7 @@ export const SplashScreen = () => {
   return (
     <Animated.View style={[styles.root, { opacity: fadeAnim }]}>
       <Animated.View style={[styles.content, { transform: [{ scale: scaleAnim }] }]}>
-        <Image source={IMAGES.logo} style={styles.logo} resizeMode="contain" accessibilityLabel="RoadLynk" />
+        <BrandLogo width={rw(170)} />
         <GlobalText style={styles.tagline}>{t('common.driver')}</GlobalText>
       </Animated.View>
       <ActivityIndicator style={styles.loader} color={COLORS.accent} />
